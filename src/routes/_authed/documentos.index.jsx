@@ -5,6 +5,7 @@ import { FilePlus2, FileText, ArrowRight } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
 import DocumentRequestDialog from "@/components/documentos/DocumentRequestDialog";
 import NewDocumentDialog from "@/components/documentos/NewDocumentDialog";
@@ -22,7 +23,7 @@ function DocumentosPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const [dialogo, setDialogo] = useState(null);
 
-  const { data: documentos = [] } = useQuery(documentosQuery);
+  const { data: documentos = [], isLoading } = useQuery(documentosQuery);
   const { data: profissionais = [] } = useQuery(profissionaisQuery);
   const { data: agendamentos = [] } = useQuery(agendamentosQuery);
 
@@ -61,7 +62,9 @@ function DocumentosPage() {
           }
         />
 
-        {documentos.length === 0 ? (
+        {isLoading ? (
+          <LoadingState label="Carregando documentos..." />
+        ) : documentos.length === 0 ? (
           <EmptyState
             icon={FileText}
             title="Nenhum documento"

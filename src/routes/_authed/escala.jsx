@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
 import ShiftDialog from "@/components/escala/ShiftDialog";
 import { escalasQuery } from "@/lib/queries";
@@ -30,7 +31,7 @@ function EscalaPage() {
   const queryClient = useQueryClient();
   const [dialogo, setDialogo] = useState(false);
 
-  const { data: escalas = [] } = useQuery(escalasQuery);
+  const { data: escalas = [], isLoading } = useQuery(escalasQuery);
   const hoje = hojeISO();
   const mesAtual = hoje.slice(0, 7);
 
@@ -92,7 +93,9 @@ function EscalaPage() {
           ))}
         </div>
 
-        {escalas.length === 0 ? (
+        {isLoading ? (
+          <LoadingState label="Carregando escalas..." />
+        ) : escalas.length === 0 ? (
           <EmptyState
             icon={Clock}
             title="Nenhum turno registrado"

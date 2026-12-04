@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import LoadingState from "@/components/common/LoadingState";
 import MedicationDialog from "@/components/medicamentos/MedicationDialog";
 import { medicamentosQuery } from "@/lib/queries";
 import { formatarData } from "@/lib/format";
@@ -35,7 +36,7 @@ function MedicamentosPage() {
   const [dialogo, setDialogo] = useState(false);
   const [emEdicao, setEmEdicao] = useState(null);
 
-  const { data: medicamentos = [] } = useQuery(medicamentosQuery);
+  const { data: medicamentos = [], isLoading } = useQuery(medicamentosQuery);
 
   const excluir = async (id) => {
     try {
@@ -72,7 +73,9 @@ function MedicamentosPage() {
           }
         />
 
-        {medicamentos.length === 0 ? (
+        {isLoading ? (
+          <LoadingState label="Carregando medicações..." />
+        ) : medicamentos.length === 0 ? (
           <EmptyState
             icon={Pill}
             title="Nenhuma medicação cadastrada"

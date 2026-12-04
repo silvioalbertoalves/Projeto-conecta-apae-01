@@ -16,12 +16,18 @@ export default function SideRail({ nav, extra }) {
                   <Link
                     to={to}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                      "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
+                    {active && (
+                      <span
+                        className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-apae-yellow"
+                        aria-hidden="true"
+                      />
+                    )}
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     {label}
                   </Link>

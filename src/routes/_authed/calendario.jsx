@@ -5,6 +5,7 @@ import { CalendarHeart } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import YearCalendar from "@/components/calendario/YearCalendar";
+import LoadingState from "@/components/common/LoadingState";
 import { agendamentosQuery, eventosQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authed/calendario")({
@@ -17,8 +18,8 @@ function CalendarioPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const [ano, setAno] = useState(new Date().getFullYear());
 
-  const { data: eventos = [] } = useQuery(eventosQuery);
-  const { data: agendamentos = [] } = useQuery(agendamentosQuery);
+  const { data: eventos = [], isLoading: carregandoEventos } = useQuery(eventosQuery);
+  const { data: agendamentos = [], isLoading: carregandoAgenda } = useQuery(agendamentosQuery);
 
   const doAno = eventos.filter((item) => item.data?.startsWith(String(ano)));
   const consultas = agendamentos.filter((item) => item.data?.startsWith(String(ano)));
@@ -51,7 +52,9 @@ function CalendarioPage() {
           }
         />
 
-        {doAno.length === 0 && consultas.length === 0 ? (
+        {carregandoEventos || carregandoAgenda ? (
+          <LoadingState label="Carregando o calendário..." />
+        ) : doAno.length === 0 && consultas.length === 0 ? (
           <p className="flex items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground">
             <CalendarHeart className="h-4 w-4" aria-hidden="true" />
             Nenhuma data cadastrada para {ano}.

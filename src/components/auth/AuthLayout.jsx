@@ -1,7 +1,12 @@
 // Full-screen card shared by the auth pages; it sets its own color tokens so it stays readable under any theme.
 export function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <div className="flex h-1 w-full shrink-0" aria-hidden="true">
+        <span className="h-full w-3/4 bg-apae-blue" />
+        <span className="h-full w-1/4 bg-apae-yellow" />
+      </div>
+      <div className="flex flex-1 items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary">
@@ -12,6 +17,7 @@ export function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
         </div>
         <div className="rounded-2xl border border-border bg-card p-8 text-card-foreground shadow-sm">{children}</div>
         {footer && <p className="mt-6 text-center text-sm text-muted-foreground">{footer}</p>}
+      </div>
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
 import AbsenceDialog from "@/components/faltas/AbsenceDialog";
 import { justificativasQuery } from "@/lib/queries";
@@ -23,7 +24,7 @@ function FaltasPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const [dialogo, setDialogo] = useState(false);
 
-  const { data: justificativas = [] } = useQuery(justificativasQuery);
+  const { data: justificativas = [], isLoading } = useQuery(justificativasQuery);
 
   const abrirAtestado = async (uri) => {
     try {
@@ -61,7 +62,9 @@ function FaltasPage() {
           }
         />
 
-        {justificativas.length === 0 ? (
+        {isLoading ? (
+          <LoadingState label="Carregando justificativas..." />
+        ) : justificativas.length === 0 ? (
           <EmptyState
             icon={AlertTriangle}
             title="Nenhuma justificativa"

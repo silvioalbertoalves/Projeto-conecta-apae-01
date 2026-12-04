@@ -43,6 +43,12 @@ export default {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+  			apae: {
+  				blue: 'hsl(var(--apae-blue))',
+  				yellow: 'hsl(var(--apae-yellow))',
+  				navy: 'hsl(var(--apae-navy))',
+  				light: 'hsl(var(--apae-light))'
+  			},
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',

@@ -21,10 +21,16 @@ export default function MobileNav({ nav }) {
               <Link
                 to={to}
                 className={cn(
-                  "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium",
+                  "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium",
                   active ? "text-primary" : "text-muted-foreground"
                 )}
               >
+                {active && (
+                  <span
+                    className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-apae-yellow"
+                    aria-hidden="true"
+                  />
+                )}
                 <Icon className="h-5 w-5" aria-hidden="true" />
                 <span className="truncate">{label.split(" ")[0]}</span>
               </Link>

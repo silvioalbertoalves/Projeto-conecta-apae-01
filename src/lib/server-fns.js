@@ -99,12 +99,19 @@ export const assinarDocumento = createServerFn({ method: "POST" })
       throw Object.assign(new Error("Documento já assinado"), { status: 409 });
     }
 
+    // O registro do conselho vem do cadastro profissional da conta, não do
+    // navegador, para que o documento impresso traga o número correto.
+    const cadastros = await servico.entities.Profissional.filter({ user_id: context.user.id });
+    const lista = Array.isArray(cadastros) ? cadastros : cadastros?.items ?? [];
+    const registro = lista[0]?.registro;
+
     const assinaturaData = new Date().toISOString();
     await servico.entities.Documento.update(data.id, {
       conteudo: data.conteudo,
       status: "assinado",
       assinatura_nome: context.user.full_name || documento.profissional_nome || "Profissional",
       assinatura_data: assinaturaData,
+      ...(registro ? { assinatura_registro: registro } : {}),
     });
 
     return { assinaturaData };

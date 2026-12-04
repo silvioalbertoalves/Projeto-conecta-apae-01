@@ -50,10 +50,11 @@ function DocumentoPage() {
     }
   };
 
+  // Mesma regra do servidor: só o profissional responsável (ou um admin) redige e assina.
   const podeEditar =
-    (role === "profissional" || user.role === "admin") &&
     documento &&
-    documento.status !== "assinado";
+    documento.status !== "assinado" &&
+    (documento.profissional_id === user.id || user.role === "admin");
 
   return (
     <AppShell role={role} user={user}>

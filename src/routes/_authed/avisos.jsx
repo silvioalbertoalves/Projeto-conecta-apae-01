@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import LoadingState from "@/components/common/LoadingState";
 import AvisoDialog from "@/components/avisos/AvisoDialog";
 import { avisosQuery } from "@/lib/queries";
 import { formatarData } from "@/lib/format";
@@ -29,7 +30,7 @@ function AvisosPage() {
   const queryClient = useQueryClient();
   const [dialogo, setDialogo] = useState(false);
 
-  const { data: avisos = [] } = useQuery(avisosQuery);
+  const { data: avisos = [], isLoading } = useQuery(avisosQuery);
 
   const encerrar = async (id) => {
     try {
@@ -62,7 +63,9 @@ function AvisosPage() {
           }
         />
 
-        {avisos.length === 0 ? (
+        {isLoading ? (
+          <LoadingState label="Carregando avisos..." />
+        ) : avisos.length === 0 ? (
           <EmptyState
             icon={Megaphone}
             title="Nenhum aviso"

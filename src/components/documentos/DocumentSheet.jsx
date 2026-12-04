@@ -1,10 +1,15 @@
-import { formatarDataHora, formatarDataLonga } from "@/lib/format";
+import { formatarDataHora } from "@/lib/format";
 import { Image } from "@/components/ui/image";
 import { LOGO_APAE } from "@/lib/brand";
 
 export default function DocumentSheet({ documento }) {
   const assinado = documento.status === "assinado";
   const titulo = documento.tipo === "atestado" ? "ATESTADO" : "DECLARAÇÃO";
+  // A data impressa é a da assinatura; só usa a data de hoje enquanto não assinado.
+  const dataEmissao = new Date(documento.assinatura_data || Date.now()).toLocaleDateString(
+    "pt-BR",
+    { timeZone: "America/Sao_Paulo" }
+  );
 
   return (
     <article className="print-sheet mx-auto w-full max-w-[760px] rounded-2xl border border-border bg-white p-7 text-slate-900 card-shadow sm:p-12">
@@ -16,7 +21,7 @@ export default function DocumentSheet({ documento }) {
           className="h-16 w-16 shrink-0 object-contain"
         />
         <div className="min-w-0 leading-tight">
-          <p className="font-display text-[13px] font-extrabold uppercase leading-snug tracking-tight text-[#0F2942]">
+          <p className="font-display text-[13px] font-extrabold uppercase leading-snug tracking-tight text-[#124071]">
             Associação de Pais e Amigos dos Excepcionais – APAE
           </p>
           <p className="mt-1 text-[10.5px] font-semibold uppercase leading-snug tracking-[0.06em] text-slate-600">
@@ -28,7 +33,7 @@ export default function DocumentSheet({ documento }) {
         </div>
       </header>
 
-      <h1 className="mt-8 text-center font-display text-xl font-extrabold uppercase tracking-[0.22em] text-[#0F2942]">
+      <h1 className="mt-8 text-center font-display text-xl font-extrabold uppercase tracking-[0.22em] text-[#124071]">
         {titulo}
       </h1>
 
@@ -57,9 +62,7 @@ export default function DocumentSheet({ documento }) {
         )}
       </div>
 
-      <p className="mt-8 text-right text-sm">
-        {formatarDataLonga(new Date().toISOString().slice(0, 10))}
-      </p>
+      <p className="mt-8 text-right text-sm">Oeiras-PI, {dataEmissao}</p>
 
       <div className="mt-12 flex flex-col items-center">
         <div className="h-px w-72 bg-slate-300" />
@@ -69,9 +72,14 @@ export default function DocumentSheet({ documento }) {
         <p className="text-[11px] text-slate-500">
           {documento.profissional_nome || "Profissional da APAE Oeiras"}
         </p>
+        {documento.assinatura_registro && (
+          <p className="text-[10px] uppercase tracking-[0.08em] text-slate-500">
+            Registro profissional: {documento.assinatura_registro}
+          </p>
+        )}
         {assinado ? (
           <p className="mt-2 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-semibold text-emerald-700">
-            Assinado digitalmente · gov.br · {formatarDataHora(documento.assinatura_data)}
+            Assinado digitalmente · {formatarDataHora(documento.assinatura_data)}
           </p>
         ) : (
           <p className="mt-2 rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold text-amber-700">

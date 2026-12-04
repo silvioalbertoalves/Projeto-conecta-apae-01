@@ -28,6 +28,10 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur no-print">
+        <div className="flex h-1 w-full" aria-hidden="true">
+          <span className="h-full w-3/4 bg-apae-blue" />
+          <span className="h-full w-1/4 bg-apae-yellow" />
+        </div>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <Image

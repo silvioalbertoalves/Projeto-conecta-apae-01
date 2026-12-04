@@ -6,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import LoadingState from "@/components/common/LoadingState";
 import AppointmentCard from "@/components/agenda/AppointmentCard";
 import { agendamentosQuery } from "@/lib/queries";
 import { hojeISO } from "@/lib/format";
@@ -20,7 +21,7 @@ function AgendaPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const queryClient = useQueryClient();
 
-  const { data: agendamentos = [] } = useQuery(agendamentosQuery);
+  const { data: agendamentos = [], isLoading } = useQuery(agendamentosQuery);
 
   const hoje = hojeISO();
   const futuros = agendamentos.filter((item) => item.data >= hoje && item.status !== "cancelado");
@@ -55,7 +56,9 @@ function AgendaPage() {
           <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-muted-foreground">
             Próximas consultas
           </h2>
-          {futuros.length === 0 ? (
+          {isLoading ? (
+            <LoadingState label="Carregando sua agenda..." />
+          ) : futuros.length === 0 ? (
             <EmptyState
               icon={CalendarDays}
               title="Nenhuma consulta agendada"

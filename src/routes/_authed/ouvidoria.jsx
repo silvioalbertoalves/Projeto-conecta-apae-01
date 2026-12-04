@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
 import OuvidoriaDialog from "@/components/ouvidoria/OuvidoriaDialog";
 import { ouvidoriaQuery } from "@/lib/queries";
@@ -32,7 +33,7 @@ function OuvidoriaPage() {
   const [dialogo, setDialogo] = useState(false);
   const [respostas, setRespostas] = useState({});
 
-  const { data: registros = [] } = useQuery(ouvidoriaQuery);
+  const { data: registros = [], isLoading } = useQuery(ouvidoriaQuery);
   const isAdmin = user.role === "admin";
 
   const responder = async (id) => {
@@ -76,7 +77,9 @@ function OuvidoriaPage() {
           </p>
         </div>
 
-        {registros.length === 0 ? (
+        {isLoading ? (
+          <LoadingState label="Carregando manifestações..." />
+        ) : registros.length === 0 ? (
           <EmptyState
             icon={MessagesSquare}
             title="Nenhuma manifestação"
