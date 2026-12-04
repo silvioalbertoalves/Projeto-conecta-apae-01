@@ -58,10 +58,24 @@
           }
         },
         {
-          "user_condition": {
-            "role": "user",
-            "data.tipo": "profissional"
-          }
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user",
+                "data.tipo": "profissional"
+              }
+            },
+            {
+              "$or": [
+                {
+                  "data.profissional_id": ""
+                },
+                {
+                  "data.profissional_id": "{{user.id}}"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
