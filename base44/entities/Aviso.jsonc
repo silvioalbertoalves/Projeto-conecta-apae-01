@@ -50,8 +50,22 @@
     "tipo"
   ],
   "rls": {
-    "read": {},
     "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user",
+            "data.tipo": "profissional"
+          }
+        }
+      ]
+    },
+    "read": {
       "$or": [
         {
           "user_condition": {

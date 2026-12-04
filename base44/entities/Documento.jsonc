@@ -81,6 +81,21 @@
     "status"
   ],
   "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.paciente_id": "{{user.id}}"
+        },
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
     "read": {
       "$or": [
         {
@@ -96,27 +111,10 @@
         }
       ]
     },
-    "create": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "user"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
-    },
     "update": {
       "$or": [
         {
           "data.profissional_id": "{{user.id}}"
-        },
-        {
-          "data.paciente_id": "{{user.id}}"
         },
         {
           "user_condition": {
