@@ -1,0 +1,165 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Pill, Plus, Pencil, Trash2, Clock } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import AppShell from "@/components/layout/AppShell";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import MedicationDialog from "@/components/medicamentos/MedicationDialog";
+import { medicamentosQuery } from "@/lib/queries";
+import { formatarData } from "@/lib/format";
+import { BOTAO_PRIMARIO } from "@/lib/ui";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+export const Route = createFileRoute("/_authed/medicamentos")({
+  head: () => ({ meta: [{ title: "Medicações · APAEPI" }] }),
+  component: MedicamentosPage,
+});
+
+function MedicamentosPage() {
+  const { user } = Route.useRouteContext();
+  const role = user.tipo === "profissional" ? "profissional" : "paciente";
+  const queryClient = useQueryClient();
+  const [dialogo, setDialogo] = useState(false);
+  const [emEdicao, setEmEdicao] = useState(null);
+
+  const { data: medicamentos = [] } = useQuery(medicamentosQuery);
+
+  const excluir = async (id) => {
+    try {
+      await base44.entities.Medicamento.delete(id);
+      await queryClient.invalidateQueries({ queryKey: ["medicamentos"] });
+      toast.success("Medicação removida.");
+    } catch (error) {
+      toast.error(error?.message ?? "Não foi possível remover.");
+    }
+  };
+
+  const abrirNovo = () => {
+    setEmEdicao(null);
+    setDialogo(true);
+  };
+
+  const abrirEdicao = (medicamento) => {
+    setEmEdicao(medicamento);
+    setDialogo(true);
+  };
+
+  return (
+    <AppShell role={role} user={user}>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Medicações"
+          title="Minhas medicações"
+          description="Cadastre as medicações prescritas e os horários de cada dose."
+          action={
+            <button type="button" onClick={abrirNovo} className={BOTAO_PRIMARIO}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Cadastrar medicação
+            </button>
+          }
+        />
+
+        {medicamentos.length === 0 ? (
+          <EmptyState
+            icon={Pill}
+            title="Nenhuma medicação cadastrada"
+            description="Adicione as medicações e os horários prescritos pelo seu profissional."
+            action={
+              <button type="button" onClick={abrirNovo} className={BOTAO_PRIMARIO}>
+                Cadastrar medicação
+              </button>
+            }
+          />
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {medicamentos.map((item) => (
+              <li key={item.id} className="rounded-2xl border border-border bg-card p-4 card-shadow">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-heading text-base font-bold text-foreground">{item.nome}</p>
+                    <p className="text-sm text-muted-foreground">{item.dose}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => abrirEdicao(item)}
+                      className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label={`Editar ${item.nome}`}
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <button
+                          type="button"
+                          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          aria-label={`Remover ${item.nome}`}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Remover {item.nome}?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Esta ação não pode ser desfeita.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => excluir(item.id)}>Remover</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {(item.horarios ?? []).map((horario) => (
+                    <span
+                      key={horario}
+                      className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-primary"
+                    >
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {horario}
+                    </span>
+                  ))}
+                </div>
+
+                <dl className="mt-3 space-y-1 text-xs text-muted-foreground">
+                  {item.frequencia && <div>Frequência: {item.frequencia}</div>}
+                  {item.prescrito_por && <div>Prescrito por: {item.prescrito_por}</div>}
+                  {(item.data_inicio || item.data_fim) && (
+                    <div>
+                      Período: {formatarData(item.data_inicio)} a {formatarData(item.data_fim)}
+                    </div>
+                  )}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <MedicationDialog
+        open={dialogo}
+        onOpenChange={setDialogo}
+        user={user}
+        medicamento={emEdicao}
+      />
+    </AppShell>
+  );
+}

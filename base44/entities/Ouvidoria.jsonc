@@ -1,0 +1,105 @@
+{
+  "name": "Ouvidoria",
+  "type": "object",
+  "properties": {
+    "autor_id": {
+      "type": "string"
+    },
+    "autor_nome": {
+      "type": "string"
+    },
+    "autor_email": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "reclamacao",
+        "elogio",
+        "sugestao",
+        "duvida"
+      ],
+      "enumColors": [
+        "red",
+        "green",
+        "blue",
+        "gray"
+      ],
+      "default": "sugestao"
+    },
+    "assunto": {
+      "type": "string"
+    },
+    "mensagem": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "recebido",
+        "em_analise",
+        "respondido"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "default": "recebido"
+    },
+    "resposta": {
+      "type": "string"
+    },
+    "email_enviado": {
+      "type": "boolean",
+      "default": false
+    },
+    "email_detalhe": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "autor_id",
+    "tipo",
+    "assunto",
+    "mensagem"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

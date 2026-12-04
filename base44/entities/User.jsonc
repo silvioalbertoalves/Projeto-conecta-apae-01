@@ -1,0 +1,36 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "paciente",
+        "profissional"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "telefone": {
+      "type": "string"
+    },
+    "data_nascimento": {
+      "type": "string",
+      "format": "date"
+    },
+    "especialidade": {
+      "type": "string"
+    },
+    "registro_profissional": {
+      "type": "string"
+    },
+    "contato_emergencia": {
+      "type": "string"
+    },
+    "observacoes_saude": {
+      "type": "string"
+    }
+  }
+}

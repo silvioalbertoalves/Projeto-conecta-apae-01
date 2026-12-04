@@ -1,0 +1,91 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { CalendarDays } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import AppShell from "@/components/layout/AppShell";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import AppointmentCard from "@/components/agenda/AppointmentCard";
+import { agendamentosQuery } from "@/lib/queries";
+import { hojeISO } from "@/lib/format";
+
+export const Route = createFileRoute("/_authed/agenda")({
+  head: () => ({ meta: [{ title: "Agenda · APAEPI" }] }),
+  component: AgendaPage,
+});
+
+function AgendaPage() {
+  const { user } = Route.useRouteContext();
+  const role = user.tipo === "profissional" ? "profissional" : "paciente";
+  const queryClient = useQueryClient();
+
+  const { data: agendamentos = [] } = useQuery(agendamentosQuery);
+
+  const hoje = hojeISO();
+  const futuros = agendamentos.filter((item) => item.data >= hoje && item.status !== "cancelado");
+  const historico = agendamentos.filter(
+    (item) => item.data < hoje || ["cancelado", "recusado", "realizado"].includes(item.status)
+  );
+
+  const atualizar = async (id, dados, mensagem) => {
+    try {
+      await base44.entities.Agendamento.update(id, dados);
+      await queryClient.invalidateQueries({ queryKey: ["agendamentos"] });
+      toast.success(mensagem);
+    } catch (error) {
+      toast.error(error?.message ?? "Não foi possível atualizar o agendamento.");
+    }
+  };
+
+  return (
+    <AppShell role={role} user={user}>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Agendamentos"
+          title="Minha agenda"
+          description={
+            role === "profissional"
+              ? "Consultas definidas pela Central de Regulação do Vale do Canindé para você."
+              : "Consultas definidas pela Central de Regulação do Vale do Canindé (Oeiras-PI)."
+          }
+        />
+
+        <section className="space-y-3">
+          <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-muted-foreground">
+            Próximas consultas
+          </h2>
+          {futuros.length === 0 ? (
+            <EmptyState
+              icon={CalendarDays}
+              title="Nenhuma consulta agendada"
+              description="Assim que a Central de Regulação definir seus horários, eles aparecerão aqui."
+            />
+          ) : (
+            futuros.map((item) => (
+              <AppointmentCard
+                key={item.id}
+                agendamento={item}
+                role={role}
+                onComplete={(registro) =>
+                  atualizar(registro.id, { status: "realizado" }, "Consulta marcada como realizada.")
+                }
+              />
+            ))
+          )}
+        </section>
+
+        {historico.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-muted-foreground">
+              Histórico
+            </h2>
+            {historico.map((item) => (
+              <AppointmentCard key={item.id} agendamento={item} role={role} />
+            ))}
+          </section>
+        )}
+      </div>
+    </AppShell>
+  );
+}

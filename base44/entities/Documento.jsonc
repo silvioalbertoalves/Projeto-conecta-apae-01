@@ -1,0 +1,134 @@
+{
+  "name": "Documento",
+  "type": "object",
+  "properties": {
+    "paciente_id": {
+      "type": "string"
+    },
+    "paciente_nome": {
+      "type": "string"
+    },
+    "profissional_id": {
+      "type": "string"
+    },
+    "profissional_nome": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "atestado",
+        "declaracao"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "declaracao"
+    },
+    "finalidade": {
+      "type": "string",
+      "description": "Objetivo declarado pelo paciente"
+    },
+    "terapias": {
+      "type": "string",
+      "description": "Terapias realizadas"
+    },
+    "conteudo": {
+      "type": "string",
+      "description": "Texto redigido pelo profissional"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "solicitado",
+        "em_analise",
+        "assinado",
+        "recusado"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green",
+        "red"
+      ],
+      "default": "solicitado"
+    },
+    "assinatura_nome": {
+      "type": "string"
+    },
+    "assinatura_data": {
+      "type": "string"
+    },
+    "assinatura_registro": {
+      "type": "string"
+    },
+    "solicitado_por": {
+      "type": "string",
+      "enum": [
+        "paciente",
+        "profissional"
+      ]
+    },
+    "motivo_recusa": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "paciente_id",
+    "profissional_id",
+    "tipo",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.paciente_id": "{{user.id}}"
+        },
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "data.paciente_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

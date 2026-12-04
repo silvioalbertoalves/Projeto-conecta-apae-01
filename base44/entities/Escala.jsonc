@@ -1,0 +1,108 @@
+{
+  "name": "Escala",
+  "type": "object",
+  "properties": {
+    "profissional_id": {
+      "type": "string"
+    },
+    "profissional_nome": {
+      "type": "string"
+    },
+    "data": {
+      "type": "string",
+      "format": "date"
+    },
+    "hora_inicio": {
+      "type": "string"
+    },
+    "hora_fim": {
+      "type": "string"
+    },
+    "local": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "atendimento",
+        "plantao",
+        "reuniao",
+        "supervisao"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "green"
+      ],
+      "default": "atendimento"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "previsto",
+        "cumprido",
+        "falta",
+        "justificado"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "red",
+        "yellow"
+      ],
+      "default": "previsto"
+    },
+    "observacoes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "profissional_id",
+    "data",
+    "hora_inicio",
+    "hora_fim",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.profissional_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

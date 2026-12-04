@@ -1,0 +1,99 @@
+{
+  "name": "JustificativaFalta",
+  "type": "object",
+  "properties": {
+    "profissional_id": {
+      "type": "string"
+    },
+    "profissional_nome": {
+      "type": "string"
+    },
+    "data_falta": {
+      "type": "string",
+      "format": "date"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "antecipada",
+        "posterior"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ],
+      "default": "posterior"
+    },
+    "motivo": {
+      "type": "string"
+    },
+    "atestado_file_uri": {
+      "type": "string"
+    },
+    "atestado_nome": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pendente",
+        "aprovada",
+        "recusada"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pendente"
+    },
+    "parecer": {
+      "type": "string"
+    },
+    "prazo_limite": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "profissional_id",
+    "data_falta",
+    "tipo",
+    "motivo",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.profissional_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

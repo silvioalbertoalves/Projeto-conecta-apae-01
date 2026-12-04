@@ -1,0 +1,60 @@
+{
+  "name": "EventoCalendario",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date"
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "feriado",
+        "data_comemorativa",
+        "institucional"
+      ],
+      "enumColors": [
+        "red",
+        "purple",
+        "blue"
+      ],
+      "default": "feriado"
+    },
+    "descricao": {
+      "type": "string"
+    },
+    "ano": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "data",
+    "titulo",
+    "tipo"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "user"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

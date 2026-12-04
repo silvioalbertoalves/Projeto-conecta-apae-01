@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { MessagesSquare, Plus, Mail } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import AppShell from "@/components/layout/AppShell";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import StatusPill from "@/components/common/StatusPill";
+import OuvidoriaDialog from "@/components/ouvidoria/OuvidoriaDialog";
+import { ouvidoriaQuery } from "@/lib/queries";
+import { formatarData } from "@/lib/format";
+import { AREA, BOTAO_PRIMARIO } from "@/lib/ui";
+
+const TIPO_ROTULO = {
+  reclamacao: "Reclamação",
+  elogio: "Elogio",
+  sugestao: "Sugestão",
+  duvida: "Dúvida",
+};
+
+export const Route = createFileRoute("/_authed/ouvidoria")({
+  head: () => ({ meta: [{ title: "Ouvidoria · APAEPI" }] }),
+  component: OuvidoriaPage,
+});
+
+function OuvidoriaPage() {
+  const { user } = Route.useRouteContext();
+  const role = user.tipo === "profissional" ? "profissional" : "paciente";
+  const queryClient = useQueryClient();
+  const [dialogo, setDialogo] = useState(false);
+  const [respostas, setRespostas] = useState({});
+
+  const { data: registros = [] } = useQuery(ouvidoriaQuery);
+  const isAdmin = user.role === "admin";
+
+  const responder = async (id) => {
+    const texto = (respostas[id] ?? "").trim();
+    if (!texto) {
+      toast.error("Escreva a resposta.");
+      return;
+    }
+    try {
+      await base44.entities.Ouvidoria.update(id, { resposta: texto, status: "respondido" });
+      await queryClient.invalidateQueries({ queryKey: ["ouvidoria"] });
+      toast.success("Resposta registrada.");
+    } catch (error) {
+      toast.error(error?.message ?? "Não foi possível responder.");
+    }
+  };
+
+  return (
+    <AppShell role={role} user={user}>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Ouvidoria"
+          title="Canal de ouvidoria"
+          description="Registre insatisfações, elogios e sugestões. As mensagens vão somente ao corpo diretivo e ao supervisor geral."
+          action={
+            <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Nova manifestação
+            </button>
+          }
+        />
+
+        <div className="rounded-2xl border border-border bg-secondary/50 p-4">
+          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+            Destinos das mensagens
+          </p>
+          <p className="mt-1.5 text-sm text-foreground">
+            Corpo diretivo: <span className="font-semibold">oeiras@apaepi.org</span> · Supervisor
+            geral: <span className="font-semibold">silvioalbertoalves@gmail.com</span>
+          </p>
+        </div>
+
+        {registros.length === 0 ? (
+          <EmptyState
+            icon={MessagesSquare}
+            title="Nenhuma manifestação"
+            description="Seu histórico de contatos com a ouvidoria aparecerá aqui."
+          />
+        ) : (
+          <ul className="space-y-3">
+            {registros.map((item) => (
+              <li key={item.id} className="rounded-2xl border border-border bg-card p-4 card-shadow">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                      {TIPO_ROTULO[item.tipo] ?? item.tipo}
+                    </span>
+                    <StatusPill status={item.status} />
+                  </div>
+                  <span className="text-[11px] text-muted-foreground">
+                    {formatarData(item.created_date?.slice(0, 10))}
+                  </span>
+                </div>
+                <p className="mt-2 font-heading text-sm font-bold text-foreground">{item.assunto}</p>
+                <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{item.mensagem}</p>
+                {isAdmin && item.autor_nome && (
+                  <p className="mt-2 text-[11px] text-muted-foreground">Enviado por {item.autor_nome}</p>
+                )}
+                {item.resposta && (
+                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                      Resposta da direção
+                    </p>
+                    <p className="mt-1 whitespace-pre-line text-sm text-emerald-900">{item.resposta}</p>
+                  </div>
+                )}
+                {isAdmin && item.status !== "respondido" && (
+                  <div className="mt-3">
+                    <textarea
+                      rows={2}
+                      value={respostas[item.id] ?? ""}
+                      onChange={(event) =>
+                        setRespostas((atual) => ({ ...atual, [item.id]: event.target.value }))
+                      }
+                      placeholder="Escreva a resposta ao manifestante"
+                      className={AREA}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => responder(item.id)}
+                      className={`${BOTAO_PRIMARIO} mt-2`}
+                    >
+                      Responder
+                    </button>
+                  </div>
+                )}
+                {item.email_enviado === false && (
+                  <p className="mt-2 text-[11px] font-medium text-amber-700">
+                    Encaminhamento por e-mail pendente de confirmação.
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <OuvidoriaDialog open={dialogo} onOpenChange={setDialogo} user={user} />
+    </AppShell>
+  );
+}

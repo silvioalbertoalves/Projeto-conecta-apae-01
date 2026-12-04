@@ -1,0 +1,88 @@
+{
+  "name": "Medicamento",
+  "type": "object",
+  "properties": {
+    "paciente_id": {
+      "type": "string"
+    },
+    "nome": {
+      "type": "string"
+    },
+    "dose": {
+      "type": "string"
+    },
+    "horarios": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "frequencia": {
+      "type": "string"
+    },
+    "prescrito_por": {
+      "type": "string"
+    },
+    "data_inicio": {
+      "type": "string",
+      "format": "date"
+    },
+    "data_fim": {
+      "type": "string",
+      "format": "date"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true
+    },
+    "observacoes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "paciente_id",
+    "nome",
+    "dose"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.paciente_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
