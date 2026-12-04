@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   Building2,
   UserCheck,
+  ShieldCheck,
 } from "lucide-react";
 
 export const PATIENT_NAV = [
@@ -40,6 +41,7 @@ export function navFor(role, isAdmin = false) {
   if (!isAdmin) return base;
   return [
     base[0],
+    { to: "/gestao", label: "Painel de gestão", icon: ShieldCheck },
     { to: "/central", label: "Central de Regulação", icon: Building2 },
     { to: "/aprovacoes", label: "Aprovações", icon: UserCheck },
     ...base.slice(1),
