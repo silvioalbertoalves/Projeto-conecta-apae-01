@@ -1,4 +1,5 @@
 import { MESES } from "@/lib/format";
+import { ordenarEventos } from "@/lib/calendario";
 import { cn } from "@/lib/utils";
 
 const ESTILO = {
@@ -16,9 +17,7 @@ const ROTULO = {
 export default function EventosDoAno({ ano, eventos }) {
   const porMes = MESES.map((nome, indice) => ({
     nome,
-    itens: eventos
-      .filter((e) => Number(e.data.slice(5, 7)) === indice + 1)
-      .sort((a, b) => a.data.localeCompare(b.data)),
+    itens: ordenarEventos(eventos.filter((e) => Number(e.data.slice(5, 7)) === indice + 1)),
   })).filter((m) => m.itens.length > 0);
 
   return (

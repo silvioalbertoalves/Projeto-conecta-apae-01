@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { MESES, formatarDataLonga, hojeISO } from "@/lib/format";
+import { ordenarEventos } from "@/lib/calendario";
 
 const DIAS = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -37,8 +38,10 @@ export default function YearCalendar({ ano, eventos = [], agendamentos = [] }) {
   }, [agendamentos]);
 
   const detalhes = {
-    eventos: eventosPorData[selecionado] ?? [],
-    agendamentos: agendamentosPorData[selecionado] ?? [],
+    eventos: ordenarEventos(eventosPorData[selecionado] ?? []),
+    agendamentos: [...(agendamentosPorData[selecionado] ?? [])].sort((a, b) =>
+      String(a.hora_inicio ?? "").localeCompare(String(b.hora_inicio ?? ""))
+    ),
   };
 
   return (
