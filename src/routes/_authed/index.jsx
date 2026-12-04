@@ -7,7 +7,7 @@ import PatientDashboard from "@/components/dashboard/PatientDashboard";
 import ProfessionalDashboard from "@/components/dashboard/ProfessionalDashboard";
 
 export const Route = createFileRoute("/_authed/")({
-  head: () => ({ meta: [{ title: "Início · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Início · Conecta Apae Oeiras" }] }),
   component: HomePage,
 });
 

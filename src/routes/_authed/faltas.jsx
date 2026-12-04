@@ -14,7 +14,7 @@ import { formatarData } from "@/lib/format";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/faltas")({
-  head: () => ({ meta: [{ title: "Justificar faltas · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Justificar faltas · Conecta Apae Oeiras" }] }),
   component: FaltasPage,
 });
 

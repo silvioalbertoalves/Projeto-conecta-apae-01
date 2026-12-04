@@ -13,7 +13,7 @@ import { hojeISO, formatarData } from "@/lib/format";
 import { CAMPO, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/central")({
-  head: () => ({ meta: [{ title: "Central de Regulação · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Central de Regulação · Conecta Apae Oeiras" }] }),
   component: CentralPage,
 });
 

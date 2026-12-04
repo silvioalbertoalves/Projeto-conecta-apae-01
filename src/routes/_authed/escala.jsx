@@ -14,7 +14,7 @@ import { formatarData, diaDaSemana, hojeISO } from "@/lib/format";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/escala")({
-  head: () => ({ meta: [{ title: "Escalas · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Escalas · Conecta Apae Oeiras" }] }),
   component: EscalaPage,
 });
 

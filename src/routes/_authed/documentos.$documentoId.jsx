@@ -11,7 +11,7 @@ import StatusPill from "@/components/common/StatusPill";
 import { AREA, BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/documentos/$documentoId")({
-  head: () => ({ meta: [{ title: "Documento · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Documento · Conecta Apae Oeiras" }] }),
   component: DocumentoPage,
 });
 

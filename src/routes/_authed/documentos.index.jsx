@@ -13,7 +13,7 @@ import { formatarData } from "@/lib/format";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/documentos/")({
-  head: () => ({ meta: [{ title: "Documentos · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Documentos · Conecta Apae Oeiras" }] }),
   component: DocumentosPage,
 });
 

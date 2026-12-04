@@ -21,7 +21,7 @@ const TIPO_ROTULO = {
 };
 
 export const Route = createFileRoute("/_authed/ouvidoria")({
-  head: () => ({ meta: [{ title: "Ouvidoria · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Ouvidoria · Conecta Apae Oeiras" }] }),
   component: OuvidoriaPage,
 });
 

@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authed/medicamentos")({
-  head: () => ({ meta: [{ title: "Medicações · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Medicações · Conecta Apae Oeiras" }] }),
   component: MedicamentosPage,
 });
 

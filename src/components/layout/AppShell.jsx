@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
 import { useAuth } from "@/lib/AuthContext";
 import { navFor, ROLE_LABEL } from "@/lib/nav";
 import RoleSwitch from "./RoleSwitch";
@@ -27,16 +29,19 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur no-print">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-sm font-extrabold text-primary-foreground">
-              AP
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-display text-[17px] font-extrabold tracking-tight text-primary">
-                APAEPI
+          <Link to="/" className="flex min-w-0 items-center gap-2.5">
+            <Image
+              src={LOGO_APAE}
+              alt={APP_NAME}
+              fittingType="fit"
+              className="h-9 w-9 shrink-0 object-contain"
+            />
+            <span className="flex min-w-0 flex-col leading-none">
+              <span className="truncate font-display text-[15px] font-extrabold tracking-tight text-primary sm:text-[17px]">
+                {APP_NAME}
               </span>
-              <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                Serviços de saúde
+              <span className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                {APP_TAGLINE}
               </span>
             </span>
           </Link>

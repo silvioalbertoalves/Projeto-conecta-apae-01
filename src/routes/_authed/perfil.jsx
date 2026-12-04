@@ -9,7 +9,7 @@ import PageHeader from "@/components/common/PageHeader";
 import { CAMPO, AREA, BOTAO_PRIMARIO, BOTAO_SECUNDARIO, ROTULO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/perfil")({
-  head: () => ({ meta: [{ title: "Meu perfil · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Meu perfil · Conecta Apae Oeiras" }] }),
   component: PerfilPage,
 });
 

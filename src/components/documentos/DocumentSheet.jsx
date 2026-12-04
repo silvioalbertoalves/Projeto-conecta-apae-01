@@ -1,8 +1,6 @@
 import { formatarDataHora, formatarDataLonga } from "@/lib/format";
 import { Image } from "@/components/ui/image";
-
-const LOGO_APAE =
-  "https://base44.app/api/apps/6b1220a5be5a0ddb022606bb/files/mp/public/6b1220a5be5a0ddb022606bb/60b01997b4a0f4d66345922a23ce8d97_logo-apae-oeiras.jpg";
+import { LOGO_APAE } from "@/lib/brand";
 
 export default function DocumentSheet({ documento }) {
   const assinado = documento.status === "assinado";
@@ -69,7 +67,7 @@ export default function DocumentSheet({ documento }) {
           {documento.assinatura_nome || documento.profissional_nome || "Profissional responsável"}
         </p>
         <p className="text-[11px] text-slate-500">
-          {documento.profissional_nome || "Profissional da APAEPI"}
+          {documento.profissional_nome || "Profissional da APAE Oeiras"}
         </p>
         {assinado ? (
           <p className="mt-2 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-semibold text-emerald-700">

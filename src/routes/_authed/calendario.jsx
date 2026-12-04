@@ -8,7 +8,7 @@ import YearCalendar from "@/components/calendario/YearCalendar";
 import { agendamentosQuery, eventosQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authed/calendario")({
-  head: () => ({ meta: [{ title: "Calendário · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Calendário · Conecta Apae Oeiras" }] }),
   component: CalendarioPage,
 });
 

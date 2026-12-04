@@ -11,7 +11,7 @@ import { agendamentosQuery } from "@/lib/queries";
 import { hojeISO } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/agenda")({
-  head: () => ({ meta: [{ title: "Agenda · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Agenda · Conecta Apae Oeiras" }] }),
   component: AgendaPage,
 });
 

@@ -3,6 +3,8 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { HeartPulse, Stethoscope, ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Image } from "@/components/ui/image";
+import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
 
 const CAMPOS =
   "min-h-[44px] w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
@@ -58,14 +60,19 @@ export default function OnboardingForm() {
   return (
     <div className="min-h-screen bg-background px-4 py-10">
       <div className="mx-auto w-full max-w-xl">
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-sm font-extrabold text-primary-foreground">
-            AP
-          </span>
-          <div className="leading-none">
-            <p className="font-display text-lg font-extrabold tracking-tight text-primary">APAEPI</p>
-            <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              Serviços de saúde
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Image
+            src={LOGO_APAE}
+            alt={APP_NAME}
+            fittingType="fit"
+            className="h-10 w-10 shrink-0 object-contain"
+          />
+          <div className="min-w-0 leading-none">
+            <p className="truncate font-display text-base font-extrabold tracking-tight text-primary sm:text-lg">
+              {APP_NAME}
+            </p>
+            <p className="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              {APP_TAGLINE}
             </p>
           </div>
         </div>

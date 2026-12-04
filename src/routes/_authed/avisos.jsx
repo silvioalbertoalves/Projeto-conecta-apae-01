@@ -19,7 +19,7 @@ const TIPO = {
 };
 
 export const Route = createFileRoute("/_authed/avisos")({
-  head: () => ({ meta: [{ title: "Avisos · APAEPI" }] }),
+  head: () => ({ meta: [{ title: "Avisos · Conecta Apae Oeiras" }] }),
   component: AvisosPage,
 });
 

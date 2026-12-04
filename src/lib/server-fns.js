@@ -44,7 +44,7 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
       try {
         await servico.integrations.Core.SendEmail({
           to: destino,
-          from_name: "Ouvidoria APAEPI",
+          from_name: "Ouvidoria Apae Oeiras",
           subject: `[Ouvidoria] ${TIPO_LABEL[registro.tipo] ?? registro.tipo} — ${registro.assunto}`,
           body: corpo,
         });
