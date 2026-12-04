@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import AppShell from "@/components/layout/AppShell";
-import OnboardingForm from "@/components/onboarding/OnboardingForm";
+import EntradaPerfil from "@/components/onboarding/EntradaPerfil";
 import PatientDashboard from "@/components/dashboard/PatientDashboard";
 import ProfessionalDashboard from "@/components/dashboard/ProfessionalDashboard";
 
@@ -24,7 +24,7 @@ function HomePage() {
     );
   }
 
-  if (!user?.tipo) return <OnboardingForm />;
+  if (!user?.tipo) return <EntradaPerfil />;
 
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
 

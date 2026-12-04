@@ -9,6 +9,7 @@ import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import AppointmentCard from "@/components/agenda/AppointmentCard";
 import { agendamentosQuery, profissionaisQuery } from "@/lib/queries";
+import { notificarAgendamento } from "@/lib/server-fns";
 import { hojeISO, formatarData } from "@/lib/format";
 import { CAMPO, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 
@@ -34,6 +35,10 @@ function CentralPage() {
 
   const { data: agendamentos = [] } = useQuery(agendamentosQuery);
   const { data: profissionais = [] } = useQuery(profissionaisQuery);
+  // Só profissionais aprovados entram na agenda; cadastros antigos não têm o campo.
+  const profissionaisAprovados = profissionais.filter(
+    (item) => (item.status ?? "aprovado") === "aprovado"
+  );
   // Só os pacientes, filtrados no servidor: a lista de usuários inteira não é
   // carregada, então o volume de contas não pesa no navegador.
   const { data: pacientes = [] } = useQuery({
@@ -52,14 +57,16 @@ function CentralPage() {
   const agendar = async (event) => {
     event.preventDefault();
     const paciente = pacientes.find((item) => item.id === form.paciente_id);
-    const profissional = profissionais.find((item) => item.user_id === form.profissional_id);
+    const profissional = profissionaisAprovados.find(
+      (item) => item.user_id === form.profissional_id
+    );
     if (!paciente || !profissional || !form.terapia.trim()) {
       toast.error("Selecione paciente, profissional e informe o atendimento.");
       return;
     }
     setSalvando(true);
     try {
-      await base44.entities.Agendamento.create({
+      const criado = await base44.entities.Agendamento.create({
         paciente_id: paciente.id,
         paciente_nome: paciente.full_name || paciente.email,
         paciente_email: paciente.email,
@@ -76,6 +83,16 @@ function CentralPage() {
       await queryClient.invalidateQueries({ queryKey: ["agendamentos"] });
       toast.success("Consulta agendada.");
       setForm((atual) => ({ ...atual, terapia: "", paciente_id: "" }));
+      // O aviso por e-mail é enviado em seguida e não pode desfazer o agendamento.
+      if (criado?.id) {
+        notificarAgendamento({ data: { id: criado.id } })
+          .then((resultado) => {
+            if (!resultado?.enviado) {
+              toast.info("Consulta salva. O aviso por e-mail não pôde ser enviado.");
+            }
+          })
+          .catch(() => toast.info("Consulta salva. O aviso por e-mail não pôde ser enviado."));
+      }
     } catch (error) {
       toast.error(error?.message ?? "Não foi possível agendar.");
     } finally {
@@ -156,7 +173,7 @@ function CentralPage() {
                   required
                 >
                   <option value="">Selecione...</option>
-                  {profissionais.map((item) => (
+                  {profissionaisAprovados.map((item) => (
                     <option key={item.id} value={item.user_id}>
                       {item.nome}
                       {item.especialidade ? ` · ${item.especialidade}` : ""}

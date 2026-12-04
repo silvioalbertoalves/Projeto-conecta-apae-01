@@ -62,6 +62,14 @@
     },
     "motivo_recusa": {
       "type": "string"
+    },
+    "email_enviado": {
+      "type": "boolean",
+      "description": "Aviso de consulta enviado ao paciente",
+      "default": false
+    },
+    "email_detalhe": {
+      "type": "string"
     }
   },
   "required": [

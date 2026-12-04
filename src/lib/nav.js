@@ -10,6 +10,7 @@ import {
   Clock,
   AlertTriangle,
   Building2,
+  UserCheck,
 } from "lucide-react";
 
 export const PATIENT_NAV = [
@@ -40,6 +41,7 @@ export function navFor(role, isAdmin = false) {
   return [
     base[0],
     { to: "/central", label: "Central de Regulação", icon: Building2 },
+    { to: "/aprovacoes", label: "Aprovações", icon: UserCheck },
     ...base.slice(1),
   ];
 }

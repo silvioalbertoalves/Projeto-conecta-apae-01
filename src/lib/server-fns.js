@@ -114,6 +114,17 @@ export const assinarDocumento = createServerFn({ method: "POST" })
       ...(registro ? { assinatura_registro: registro } : {}),
     });
 
+    // Trilha de auditoria: quem assinou e quando.
+    await servico.entities.Auditoria.create({
+      documento_id: documento.id,
+      acao: "assinou",
+      usuario_id: context.user.id,
+      usuario_nome: context.user.full_name || context.user.email,
+      usuario_email: context.user.email,
+      quando: assinaturaData,
+      detalhe: `${documento.tipo === "atestado" ? "Atestado" : "Declaração"} de ${documento.paciente_nome ?? "paciente"}`,
+    });
+
     return { assinaturaData };
   });
 
@@ -131,13 +142,138 @@ export const definirPerfil = createServerFn({ method: "POST" })
     if (data.tipo === "profissional") {
       const cadastros = await servico.entities.Profissional.filter({ user_id: context.user.id });
       const lista = Array.isArray(cadastros) ? cadastros : cadastros?.items ?? [];
-      if (lista.length === 0) {
+      const cadastro = lista[0];
+      if (!cadastro) {
         throw Object.assign(new Error("Cadastro profissional não encontrado para esta conta."), {
           status: 403,
         });
+      }
+      // Cadastros antigos não têm o campo: são tratados como já aprovados.
+      const situacao = cadastro.status ?? "aprovado";
+      if (situacao === "pendente") {
+        throw Object.assign(
+          new Error("Seu cadastro profissional está em análise pela direção da APAE."),
+          { status: 403 }
+        );
+      }
+      if (situacao === "recusado") {
+        throw Object.assign(
+          new Error("Seu cadastro profissional não foi aprovado. Procure a direção da APAE."),
+          { status: 403 }
+        );
       }
     }
 
     await servico.entities.User.update(context.user.id, { tipo: data.tipo });
     return { tipo: data.tipo };
+  });
+
+/**
+ * Registra na trilha de auditoria que o usuário abriu ou imprimiu um documento.
+ * O nome, o e-mail e o horário vêm da sessão e do servidor, nunca do navegador.
+ */
+export const registrarAcessoDocumento = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      documento_id: z.string().min(1).max(64),
+      acao: z.enum(["visualizou", "imprimiu"]),
+    })
+  )
+  .handler(async ({ data, context }) => {
+    const servico = context.getBase44().asServiceRole;
+    const documento = await servico.entities.Documento.get(data.documento_id);
+
+    if (!documento) {
+      throw Object.assign(new Error("Documento não encontrado"), { status: 404 });
+    }
+    const autorizado =
+      documento.paciente_id === context.user.id ||
+      documento.profissional_id === context.user.id ||
+      context.user.role === "admin";
+    if (!autorizado) {
+      throw Object.assign(new Error("Sem permissão para este documento"), { status: 403 });
+    }
+
+    await servico.entities.Auditoria.create({
+      documento_id: documento.id,
+      acao: data.acao,
+      usuario_id: context.user.id,
+      usuario_nome: context.user.full_name || context.user.email,
+      usuario_email: context.user.email,
+      quando: new Date().toISOString(),
+      detalhe: `${documento.tipo === "atestado" ? "Atestado" : "Declaração"} de ${documento.paciente_nome ?? "paciente"}`,
+    });
+
+    return { ok: true };
+  });
+
+/**
+ * Envia ao paciente o aviso de consulta marcada e grava o resultado no próprio
+ * agendamento, para a Central saber se o aviso saiu.
+ */
+export const notificarAgendamento = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => {
+    if (context.user.role !== "admin") {
+      throw Object.assign(new Error("Sem permissão"), { status: 403 });
+    }
+    const servico = context.getBase44().asServiceRole;
+    const agendamento = await servico.entities.Agendamento.get(data.id);
+
+    if (!agendamento) {
+      throw Object.assign(new Error("Agendamento não encontrado"), { status: 404 });
+    }
+    if (agendamento.email_enviado) {
+      return { enviado: true, detalhe: agendamento.email_detalhe ?? "" };
+    }
+    if (!agendamento.paciente_email) {
+      await servico.entities.Agendamento.update(data.id, {
+        email_enviado: false,
+        email_detalhe: "Paciente sem e-mail cadastrado",
+      });
+      return { enviado: false, detalhe: "Paciente sem e-mail cadastrado" };
+    }
+
+    const [ano, mes, dia] = String(agendamento.data ?? "").slice(0, 10).split("-");
+    const dataFormatada = ano ? `${dia}/${mes}/${ano}` : "data a confirmar";
+    const corpo = [
+      `Olá, ${agendamento.paciente_nome ?? "paciente"}!`,
+      "",
+      "Sua consulta na APAE Oeiras foi agendada:",
+      "",
+      `Data: ${dataFormatada}`,
+      `Horário: ${agendamento.hora_inicio ?? "—"}${agendamento.hora_fim ? ` às ${agendamento.hora_fim}` : ""}`,
+      `Atendimento: ${agendamento.terapia ?? "—"}`,
+      `Profissional: ${agendamento.profissional_nome ?? "—"}`,
+      agendamento.local ? `Local: ${agendamento.local}` : "",
+      "",
+      "Em caso de impossibilidade de comparecer, avise a Central de Regulação com antecedência.",
+      "",
+      "Conecta APAE Oeiras",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    try {
+      await servico.integrations.Core.SendEmail({
+        to: agendamento.paciente_email,
+        from_name: "APAE Oeiras",
+        subject: `Consulta agendada: ${dataFormatada} às ${agendamento.hora_inicio ?? ""}`,
+        body: corpo,
+      });
+      await servico.entities.Agendamento.update(data.id, {
+        email_enviado: true,
+        email_detalhe: `Aviso enviado para ${agendamento.paciente_email}`,
+      });
+      return { enviado: true, detalhe: "Aviso enviado ao paciente" };
+    } catch (error) {
+      const detalhe = String(error?.message ?? "Falha no envio").slice(0, 400);
+      await servico.entities.Agendamento.update(data.id, {
+        email_enviado: false,
+        email_detalhe: detalhe,
+      });
+      return { enviado: false, detalhe };
+    }
   });

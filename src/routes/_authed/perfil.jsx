@@ -57,6 +57,7 @@ function PerfilPage() {
             registro: user.registro_profissional ?? "",
             email: user.email,
             ativo: true,
+            status: "pendente",
           });
         }
       }

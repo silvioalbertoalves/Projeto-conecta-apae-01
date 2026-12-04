@@ -40,16 +40,16 @@ export default function OnboardingForm() {
             registro,
             email: user.email,
             ativo: true,
+            status: "pendente",
           });
         }
+        await base44.auth.updateMe({ telefone, especialidade, registro_profissional: registro });
+        // O perfil profissional só é liberado depois da aprovação da direção.
+        await refresh();
+        return;
       }
 
-      await base44.auth.updateMe({
-        telefone,
-        ...(tipo === "profissional"
-          ? { especialidade, registro_profissional: registro }
-          : {}),
-      });
+      await base44.auth.updateMe({ telefone });
       await salvarPerfil({ data: { tipo } });
 
       await refresh();
@@ -185,7 +185,7 @@ export default function OnboardingForm() {
             ) : (
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             )}
-            Entrar no portal
+            {tipo === "profissional" ? "Enviar cadastro para aprovação" : "Entrar no portal"}
           </button>
         </form>
       </div>

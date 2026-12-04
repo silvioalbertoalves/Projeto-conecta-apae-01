@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Printer, PenLine, Loader2, Wifi } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { assinarDocumento } from "@/lib/server-fns";
+import { assinarDocumento, registrarAcessoDocumento } from "@/lib/server-fns";
 import AppShell from "@/components/layout/AppShell";
 import DocumentSheet from "@/components/documentos/DocumentSheet";
+import HistoricoAcesso from "@/components/documentos/HistoricoAcesso";
 import StatusPill from "@/components/common/StatusPill";
 import { AREA, BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from "@/lib/ui";
 
@@ -31,6 +32,25 @@ function DocumentoPage() {
   useEffect(() => {
     if (documento?.conteudo) setConteudo(documento.conteudo);
   }, [documento?.conteudo]);
+
+  // Registra a abertura uma única vez por visita, direto no servidor.
+  const auditado = useRef(false);
+  useEffect(() => {
+    if (!documento?.id || auditado.current) return;
+    auditado.current = true;
+    registrarAcessoDocumento({
+      data: { documento_id: documento.id, acao: "visualizou" },
+    }).catch(() => {});
+  }, [documento?.id]);
+
+  const imprimir = () => {
+    if (documento?.id) {
+      registrarAcessoDocumento({
+        data: { documento_id: documento.id, acao: "imprimiu" },
+      }).catch(() => {});
+    }
+    window.print();
+  };
 
   const assinar = async () => {
     if (conteudo.trim().length < 20) {
@@ -71,7 +91,7 @@ function DocumentoPage() {
             {documento && <StatusPill status={documento.status} />}
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={imprimir}
               disabled={documento?.status !== "assinado"}
               className={BOTAO_SECUNDARIO}
             >
@@ -128,6 +148,7 @@ function DocumentoPage() {
             )}
 
             <DocumentSheet documento={documento} />
+            {user.role === "admin" && <HistoricoAcesso documentoId={documento.id} />}
           </>
         )}
       </div>
