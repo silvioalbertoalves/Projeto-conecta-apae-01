@@ -1,4 +1,8 @@
 import { formatarDataHora, formatarDataLonga } from "@/lib/format";
+import { Image } from "@/components/ui/image";
+
+const LOGO_APAE =
+  "https://base44.app/api/apps/6b1220a5be5a0ddb022606bb/files/mp/public/6b1220a5be5a0ddb022606bb/60b01997b4a0f4d66345922a23ce8d97_logo-apae-oeiras.jpg";
 
 export default function DocumentSheet({ documento }) {
   const assinado = documento.status === "assinado";
@@ -6,25 +10,23 @@ export default function DocumentSheet({ documento }) {
 
   return (
     <article className="print-sheet mx-auto w-full max-w-[760px] rounded-2xl border border-border bg-white p-7 text-slate-900 card-shadow sm:p-12">
-      <header className="flex items-start justify-between gap-4 border-b border-slate-200 pb-6">
-        <div className="flex items-start gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#0F2942] text-sm font-extrabold text-white">
-            AP
-          </span>
-          <div className="leading-tight">
-            <p className="font-display text-lg font-extrabold tracking-tight text-[#0F2942]">APAEPI</p>
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
-              Associação de Assistência e Pesquisa
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Oeiras · CNPJ 00.000.000/0001-00 · contato@apaepi.org
-            </p>
-          </div>
-        </div>
-        <div className="text-right text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-          Documento
-          <br />
-          eletrônico
+      <header className="flex items-center gap-4 border-b border-slate-200 pb-6">
+        <Image
+          src={LOGO_APAE}
+          alt="APAE Oeiras"
+          fittingType="fit"
+          className="h-16 w-16 shrink-0 object-contain"
+        />
+        <div className="min-w-0 leading-tight">
+          <p className="font-display text-[13px] font-extrabold uppercase leading-snug tracking-tight text-[#0F2942]">
+            Associação de Pais e Amigos dos Excepcionais – APAE
+          </p>
+          <p className="mt-1 text-[10.5px] font-semibold uppercase leading-snug tracking-[0.06em] text-slate-600">
+            Centro Especializado em Reabilitação Física e Intelectual
+          </p>
+          <p className="mt-1 text-[10.5px] font-medium uppercase tracking-[0.08em] text-slate-500">
+            Alina Nunes
+          </p>
         </div>
       </header>
 
@@ -80,9 +82,12 @@ export default function DocumentSheet({ documento }) {
         )}
       </div>
 
-      <footer className="mt-10 flex items-center justify-between gap-3 border-t border-slate-200 pt-4 text-[10px] text-slate-400">
-        <span>Emissão exclusiva para impressão direta (Wi-Fi). Não é permitido baixar este arquivo.</span>
-        <span className="shrink-0 font-mono">#{String(documento.id ?? "").slice(0, 8)}</span>
+      <footer className="mt-10 border-t border-slate-200 pt-3 text-[10px] leading-relaxed text-slate-500">
+        <p>Avenida José Tapety, s/n, Centro, Oeiras – PI. · CNPJ 07.681.885.0001-80 · CNES: 7520999</p>
+        <div className="mt-1 flex items-center justify-between gap-3 text-slate-400">
+          <span>Emissão exclusiva para impressão direta (Wi-Fi). Não é permitido baixar este arquivo.</span>
+          <span className="shrink-0 font-mono">#{String(documento.id ?? "").slice(0, 8)}</span>
+        </div>
       </footer>
     </article>
   );
