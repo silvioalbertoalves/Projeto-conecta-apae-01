@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AppleIcon } from "./AppleIcon";
 import { GoogleIcon } from "./GoogleIcon";
 import { signInWithProvider } from "@/lib/authMfaFlow";
 import { returnToSearch } from "@/lib/authReturnTo";
@@ -31,17 +32,37 @@ export function SubmitButton({ busy, busyLabel, children, ...props }) {
   );
 }
 
-export function GoogleButton({ returnTo, onError }) {
+function ProviderButton({ provider, serviceName, icon, children, returnTo, onError }) {
   return (
     <Button
       type="button"
       variant="outline"
-      className="mb-6 h-12 w-full text-sm font-medium"
-      onClick={() => signInWithProvider("google", returnTo).catch((err) => onError(err.message || "Não foi possível entrar com o Google"))}
+      className="mb-3 h-12 w-full text-sm font-medium"
+      onClick={() =>
+        signInWithProvider(provider, returnTo).catch((err) =>
+          onError(err.message || `Não foi possível entrar com ${serviceName}`)
+        )
+      }
     >
-      <GoogleIcon className="mr-2 h-5 w-5" />
-      Continuar com Google
+      {icon}
+      {children}
     </Button>
+  );
+}
+
+export function GoogleButton({ returnTo, onError }) {
+  return (
+    <ProviderButton provider="google" serviceName="o Google" icon={<GoogleIcon className="mr-2 h-5 w-5" />} returnTo={returnTo} onError={onError}>
+      Continuar com Google
+    </ProviderButton>
+  );
+}
+
+export function AppleButton({ returnTo, onError }) {
+  return (
+    <ProviderButton provider="apple" serviceName="a Apple" icon={<AppleIcon className="mr-2 h-5 w-5" />} returnTo={returnTo} onError={onError}>
+      Continuar com Apple
+    </ProviderButton>
   );
 }
 
