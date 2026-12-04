@@ -2,6 +2,8 @@ import { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { HeartPulse, Stethoscope, ArrowRight, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { definirPerfil } from "@/lib/server-fns";
 import { cn } from "@/lib/utils";
 import { Image } from "@/components/ui/image";
 import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
@@ -17,6 +19,7 @@ export default function OnboardingForm() {
   const [registro, setRegistro] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const salvarPerfil = useServerFn(definirPerfil);
 
   const salvar = async (event) => {
     event.preventDefault();
@@ -27,14 +30,6 @@ export default function OnboardingForm() {
     }
     setSalvando(true);
     try {
-      await base44.auth.updateMe({
-        tipo,
-        telefone,
-        ...(tipo === "profissional"
-          ? { especialidade, registro_profissional: registro }
-          : {}),
-      });
-
       if (tipo === "profissional") {
         const existentes = await base44.entities.Profissional.filter({ user_id: user.id });
         if (!existentes.length) {
@@ -48,6 +43,14 @@ export default function OnboardingForm() {
           });
         }
       }
+
+      await base44.auth.updateMe({
+        telefone,
+        ...(tipo === "profissional"
+          ? { especialidade, registro_profissional: registro }
+          : {}),
+      });
+      await salvarPerfil({ data: { tipo } });
 
       await refresh();
     } catch (error) {

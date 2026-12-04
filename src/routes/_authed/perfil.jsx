@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { User, LogOut, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
+import { definirPerfil } from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
@@ -27,6 +29,7 @@ function PerfilPage() {
     registro_profissional: "",
   });
   const [salvando, setSalvando] = useState(false);
+  const salvarPerfil = useServerFn(definirPerfil);
 
   useEffect(() => {
     setForm({
@@ -44,7 +47,6 @@ function PerfilPage() {
   const trocarTipo = async (novo) => {
     if (novo === role) return;
     try {
-      await base44.auth.updateMe({ tipo: novo });
       if (novo === "profissional") {
         const existentes = await base44.entities.Profissional.filter({ user_id: user.id });
         if (!existentes.length) {
@@ -58,6 +60,7 @@ function PerfilPage() {
           });
         }
       }
+      await salvarPerfil({ data: { tipo: novo } });
       await refresh();
       toast.success("Perfil de acesso atualizado.");
     } catch (error) {

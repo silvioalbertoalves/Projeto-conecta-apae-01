@@ -102,3 +102,28 @@ export const assinarDocumento = createServerFn({ method: "POST" })
 
     return { assinaturaData };
   });
+
+/**
+ * Define o perfil de acesso (paciente/profissional) do usuário autenticado.
+ * O campo User.tipo é travado por regra de campo, então só este caminho grava
+ * nele — e apenas quando o cadastro profissional da conta já existe.
+ */
+export const definirPerfil = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ tipo: z.enum(["paciente", "profissional"]) }))
+  .handler(async ({ data, context }) => {
+    const servico = context.getBase44().asServiceRole;
+
+    if (data.tipo === "profissional") {
+      const cadastros = await servico.entities.Profissional.filter({ user_id: context.user.id });
+      const lista = Array.isArray(cadastros) ? cadastros : cadastros?.items ?? [];
+      if (lista.length === 0) {
+        throw Object.assign(new Error("Cadastro profissional não encontrado para esta conta."), {
+          status: 403,
+        });
+      }
+    }
+
+    await servico.entities.User.update(context.user.id, { tipo: data.tipo });
+    return { tipo: data.tipo };
+  });

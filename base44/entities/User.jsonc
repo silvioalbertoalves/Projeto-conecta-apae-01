@@ -11,7 +11,14 @@
       "enumColors": [
         "blue",
         "purple"
-      ]
+      ],
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
     },
     "telefone": {
       "type": "string"
