@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
+import SelectField from "@/components/common/SelectField";
 import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 import { hojeISO } from "@/lib/format";
 
@@ -67,11 +68,12 @@ export default function ShiftDialog({ open, onOpenChange, user }) {
 
         <div>
           <label className={ROTULO} htmlFor="tipo-turno">Tipo</label>
-          <select id="tipo-turno" value={form.tipo} onChange={atualizar("tipo")} className={`${CAMPO} mt-1.5`}>
-            {TIPOS.map((item) => (
-              <option key={item.valor} value={item.valor}>{item.rotulo}</option>
-            ))}
-          </select>
+          <SelectField
+            id="tipo-turno"
+            value={form.tipo}
+            onValueChange={(valor) => setForm((atual) => ({ ...atual, tipo: valor }))}
+            options={TIPOS.map((item) => ({ value: item.valor, label: item.rotulo }))}
+          />
         </div>
 
         <div>

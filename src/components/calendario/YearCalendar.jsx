@@ -57,7 +57,7 @@ export default function YearCalendar({ ano, eventos = [], agendamentos = [] }) {
               </h3>
               <div className="mt-3 grid grid-cols-7 gap-y-1 text-center">
                 {DIAS.map((dia, i) => (
-                  <span key={`${dia}-${i}`} className="text-[10px] font-bold uppercase text-muted-foreground">
+                  <span key={`${dia}-${i}`} className="text-xs font-bold uppercase text-muted-foreground">
                     {dia}
                   </span>
                 ))}
@@ -84,7 +84,7 @@ export default function YearCalendar({ ano, eventos = [], agendamentos = [] }) {
                       type="button"
                       onClick={() => setSelecionado(data)}
                       className={cn(
-                        "relative mx-auto grid h-8 w-8 place-items-center rounded-lg text-[11px] font-semibold transition-colors",
+                        "relative grid h-11 w-full place-items-center rounded-lg text-xs font-semibold transition-colors sm:mx-auto sm:h-8 sm:w-8",
                         ativo
                           ? "bg-primary text-primary-foreground"
                           : feriado
@@ -109,7 +109,7 @@ export default function YearCalendar({ ano, eventos = [], agendamentos = [] }) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-destructive" /> Feriado ou ponto facultativo (número em vermelho)
         </span>

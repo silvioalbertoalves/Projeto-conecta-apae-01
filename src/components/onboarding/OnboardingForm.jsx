@@ -74,7 +74,7 @@ export default function OnboardingForm() {
             <p className="truncate font-display text-base font-extrabold tracking-tight text-primary sm:text-lg">
               {APP_NAME}
             </p>
-            <p className="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="mt-1 truncate text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
               {APP_TAGLINE}
             </p>
           </div>

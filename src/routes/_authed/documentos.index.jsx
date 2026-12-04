@@ -22,6 +22,7 @@ function DocumentosPage() {
   const { user } = Route.useRouteContext();
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const [dialogo, setDialogo] = useState(null);
+  const [limite, setLimite] = useState(20);
 
   const { data: documentos = [], isLoading } = useQuery(documentosQuery);
   const { data: profissionais = [] } = useQuery(profissionaisQuery);
@@ -76,7 +77,7 @@ function DocumentosPage() {
           />
         ) : (
           <ul className="space-y-3">
-            {documentos.map((item) => (
+            {documentos.slice(0, limite).map((item) => (
               <li key={item.id}>
                 <Link
                   to="/documentos/$documentoId"
@@ -102,6 +103,17 @@ function DocumentosPage() {
                 </Link>
               </li>
             ))}
+            {documentos.length > limite && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setLimite((atual) => atual + 20)}
+                  className="w-full rounded-2xl border border-dashed border-border bg-card px-4 py-3 text-sm font-semibold text-primary hover:bg-muted"
+                >
+                  Mostrar mais documentos
+                </button>
+              </li>
+            )}
           </ul>
         )}
       </div>

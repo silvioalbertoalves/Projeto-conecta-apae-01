@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pill, Plus, Pencil, Trash2, Clock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -38,15 +38,25 @@ function MedicamentosPage() {
 
   const { data: medicamentos = [], isLoading } = useQuery(medicamentosQuery);
 
-  const excluir = async (id) => {
-    try {
-      await base44.entities.Medicamento.delete(id);
-      await queryClient.invalidateQueries({ queryKey: ["medicamentos"] });
-      toast.success("Medicação removida.");
-    } catch (error) {
+  const excluirMedicacao = useMutation({
+    mutationFn: (id) => base44.entities.Medicamento.delete(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["medicamentos"] });
+      const anterior = queryClient.getQueryData(["medicamentos"]);
+      queryClient.setQueryData(["medicamentos"], (atual = []) =>
+        atual.filter((item) => item.id !== id)
+      );
+      return { anterior };
+    },
+    onError: (error, _id, contexto) => {
+      if (contexto?.anterior) queryClient.setQueryData(["medicamentos"], contexto.anterior);
       toast.error(error?.message ?? "Não foi possível remover.");
-    }
-  };
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["medicamentos"] }),
+  });
+
+  const excluir = (id) =>
+    excluirMedicacao.mutate(id, { onSuccess: () => toast.success("Medicação removida.") });
 
   const abrirNovo = () => {
     setEmEdicao(null);
@@ -99,7 +109,7 @@ function MedicamentosPage() {
                     <button
                       type="button"
                       onClick={() => abrirEdicao(item)}
-                      className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground sm:h-9 sm:w-9"
                       aria-label={`Editar ${item.nome}`}
                     >
                       <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -108,7 +118,7 @@ function MedicamentosPage() {
                       <AlertDialogTrigger asChild>
                         <button
                           type="button"
-                          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          className="grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:h-9 sm:w-9"
                           aria-label={`Remover ${item.nome}`}
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -134,7 +144,7 @@ function MedicamentosPage() {
                   {(item.horarios ?? []).map((horario) => (
                     <span
                       key={horario}
-                      className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-primary"
+                      className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary"
                     >
                       <Clock className="h-3 w-3" aria-hidden="true" />
                       {horario}

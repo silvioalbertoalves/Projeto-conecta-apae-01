@@ -3,7 +3,7 @@ export default function PageHeader({ eyebrow, title, description, action }) {
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
             {eyebrow}
           </p>
         )}

@@ -53,16 +53,16 @@ export default function PatientDashboard({ user }) {
       >
         <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-center">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
               Portal do paciente
             </p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight text-primary-foreground sm:text-4xl">
               Olá, {primeiroNome}.
             </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/75">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-primary-foreground/80">
               Acompanhe seus atendimentos, medicações e documentos em um só lugar.
             </p>
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/85">
+            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-1.5 text-xs font-semibold text-primary-foreground/85">
               <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
               Agendamentos definidos pela Central de Regulação
             </p>
@@ -131,7 +131,7 @@ export default function PatientDashboard({ user }) {
           <section className="rounded-2xl border border-border bg-card p-5 card-shadow">
             <header className="flex items-center justify-between">
               <h2 className="font-heading text-base font-bold text-foreground">Avisos da unidade</h2>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                 <MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 {avisosAtivos.length}
               </span>
@@ -140,7 +140,7 @@ export default function PatientDashboard({ user }) {
               {avisosAtivos.slice(0, 4).map((aviso) => (
                 <li key={aviso.id} className="relative">
                   <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-accent" />
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                     {formatarData(aviso.data_inicio)}
                   </p>
                   <p className="text-sm font-semibold text-foreground">{aviso.titulo}</p>

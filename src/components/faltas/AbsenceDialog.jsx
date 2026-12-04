@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
+import SelectField from "@/components/common/SelectField";
 import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 import { hojeISO, somarDias } from "@/lib/format";
 
@@ -73,10 +74,15 @@ export default function AbsenceDialog({ open, onOpenChange, user }) {
           </div>
           <div>
             <label className={ROTULO} htmlFor="tipo-falta">Tipo</label>
-            <select id="tipo-falta" value={form.tipo} onChange={atualizar("tipo")} className={`${CAMPO} mt-1.5`}>
-              <option value="antecipada">Antecipada</option>
-              <option value="posterior">Posterior</option>
-            </select>
+            <SelectField
+              id="tipo-falta"
+              value={form.tipo}
+              onValueChange={(valor) => setForm((atual) => ({ ...atual, tipo: valor }))}
+              options={[
+                { value: "antecipada", label: "Antecipada" },
+                { value: "posterior", label: "Posterior" },
+              ]}
+            />
           </div>
         </div>
 
@@ -94,7 +100,7 @@ export default function AbsenceDialog({ open, onOpenChange, user }) {
             onChange={(event) => setArquivo(event.target.files?.[0] ?? null)}
             className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary"
           />
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             O arquivo fica guardado de forma privada, acessível apenas para auditoria interna.
           </p>
         </div>

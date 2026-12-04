@@ -57,20 +57,20 @@ export default function ProfessionalDashboard({ user }) {
             "radial-gradient(120% 120% at 100% 0%, rgba(14,165,233,0.45) 0%, rgba(14,165,233,0) 55%)",
         }}
       >
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
           Portal do profissional
         </p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+        <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight text-primary-foreground sm:text-4xl">
           Olá, {(user?.full_name || "Profissional").split(" ")[0]}.
         </h1>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">
+        <p className="mt-2 max-w-lg text-sm leading-relaxed text-primary-foreground/80">
           Sua escala, as solicitações de documentos e os avisos internos em um só painel.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setDialogo("turno")}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-primary hover:bg-white/90"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary-foreground px-4 text-sm font-semibold text-primary hover:bg-primary-foreground/90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Adicionar turno
@@ -78,7 +78,7 @@ export default function ProfessionalDashboard({ user }) {
           <button
             type="button"
             onClick={() => setDialogo("falta")}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-primary-foreground/30 px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-foreground/10"
           >
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             Justificar falta
@@ -104,7 +104,7 @@ export default function ProfessionalDashboard({ user }) {
             <h2 className="font-heading text-base font-bold text-foreground">
               Fila de solicitações
             </h2>
-            <Link to="/documentos" className="text-[11px] font-semibold text-accent hover:underline">
+            <Link to="/documentos" className="text-xs font-semibold text-accent hover:underline">
               Ver todas
             </Link>
           </header>
@@ -138,7 +138,7 @@ export default function ProfessionalDashboard({ user }) {
           <section className="rounded-2xl border border-border bg-card p-5 card-shadow">
             <header className="flex items-center justify-between">
               <h2 className="font-heading text-base font-bold text-foreground">Próximos atendimentos</h2>
-              <Link to="/agenda" className="text-[11px] font-semibold text-accent hover:underline">
+              <Link to="/agenda" className="text-xs font-semibold text-accent hover:underline">
                 Ver agenda
               </Link>
             </header>

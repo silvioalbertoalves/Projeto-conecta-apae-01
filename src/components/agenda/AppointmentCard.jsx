@@ -16,7 +16,7 @@ export default function AppointmentCard({ agendamento, role, onComplete, onCance
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-secondary px-2 py-1 text-[11px] font-bold text-primary">
+            <span className="rounded-lg bg-secondary px-2 py-1 text-xs font-bold text-primary">
               {formatarData(agendamento.data)}
             </span>
             <StatusPill status={agendamento.status} />

@@ -44,7 +44,7 @@ export default function HistoricoAcesso({ documentoId }) {
                 {" · "}
                 {evento.usuario_nome || evento.usuario_email || "Usuário"}
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {formatarDataHora(evento.quando || evento.created_date)}
               </span>
             </li>

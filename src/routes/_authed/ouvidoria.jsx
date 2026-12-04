@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MessagesSquare, Plus, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -36,19 +36,36 @@ function OuvidoriaPage() {
   const { data: registros = [], isLoading } = useQuery(ouvidoriaQuery);
   const isAdmin = user.role === "admin";
 
-  const responder = async (id) => {
+  const enviarResposta = useMutation({
+    mutationFn: ({ id, texto }) =>
+      base44.entities.Ouvidoria.update(id, { resposta: texto, status: "respondido" }),
+    onMutate: async ({ id, texto }) => {
+      await queryClient.cancelQueries({ queryKey: ["ouvidoria"] });
+      const anterior = queryClient.getQueryData(["ouvidoria"]);
+      queryClient.setQueryData(["ouvidoria"], (atual = []) =>
+        atual.map((item) =>
+          item.id === id ? { ...item, resposta: texto, status: "respondido" } : item
+        )
+      );
+      return { anterior };
+    },
+    onError: (error, _variaveis, contexto) => {
+      if (contexto?.anterior) queryClient.setQueryData(["ouvidoria"], contexto.anterior);
+      toast.error(error?.message ?? "Não foi possível responder.");
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["ouvidoria"] }),
+  });
+
+  const responder = (id) => {
     const texto = (respostas[id] ?? "").trim();
     if (!texto) {
       toast.error("Escreva a resposta.");
       return;
     }
-    try {
-      await base44.entities.Ouvidoria.update(id, { resposta: texto, status: "respondido" });
-      await queryClient.invalidateQueries({ queryKey: ["ouvidoria"] });
-      toast.success("Resposta registrada.");
-    } catch (error) {
-      toast.error(error?.message ?? "Não foi possível responder.");
-    }
+    enviarResposta.mutate(
+      { id, texto },
+      { onSuccess: () => toast.success("Resposta registrada.") }
+    );
   };
 
   return (
@@ -67,7 +84,7 @@ function OuvidoriaPage() {
         />
 
         <div className="rounded-2xl border border-border bg-secondary/50 p-4">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             Destinos das mensagens
           </p>
@@ -91,26 +108,26 @@ function OuvidoriaPage() {
               <li key={item.id} className="rounded-2xl border border-border bg-card p-4 card-shadow">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
                       {TIPO_ROTULO[item.tipo] ?? item.tipo}
                     </span>
                     <StatusPill status={item.status} />
                   </div>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {formatarData(item.created_date?.slice(0, 10))}
                   </span>
                 </div>
                 <p className="mt-2 font-heading text-sm font-bold text-foreground">{item.assunto}</p>
                 <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{item.mensagem}</p>
                 {isAdmin && item.autor_nome && (
-                  <p className="mt-2 text-[11px] text-muted-foreground">Enviado por {item.autor_nome}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">Enviado por {item.autor_nome}</p>
                 )}
                 {item.resposta && (
-                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
                       Resposta da direção
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-sm text-emerald-900">{item.resposta}</p>
+                    <p className="mt-1 whitespace-pre-line text-sm text-emerald-900 dark:text-emerald-100">{item.resposta}</p>
                   </div>
                 )}
                 {isAdmin && item.status !== "respondido" && (
@@ -134,7 +151,7 @@ function OuvidoriaPage() {
                   </div>
                 )}
                 {item.email_enviado === false && (
-                  <p className="mt-2 text-[11px] font-medium text-amber-700">
+                  <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">
                     Encaminhamento por e-mail pendente de confirmação.
                   </p>
                 )}

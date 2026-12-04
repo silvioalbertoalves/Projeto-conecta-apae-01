@@ -1,9 +1,11 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "framer-motion";
 import { LogOut } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
 import { useAuth } from "@/lib/AuthContext";
 import { navFor, ROLE_LABEL } from "@/lib/nav";
+import PullToRefresh from "./PullToRefresh";
 import RoleSwitch from "./RoleSwitch";
 import SideRail from "./SideRail";
 import MobileNav from "./MobileNav";
@@ -21,18 +23,20 @@ function initials(name) {
 
 export default function AppShell({ role = "paciente", user, railExtra, children }) {
   const { user: authUser, logout } = useAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const reduzirMovimento = useReducedMotion();
   const nav = navFor(role, authUser?.role === "admin");
   const nome = user?.full_name || user?.email || "Paciente";
   const roleLabel = ROLE_LABEL[role] ?? "Paciente";
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur no-print">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/95 pt-safe backdrop-blur no-print">
         <div className="flex h-1 w-full" aria-hidden="true">
           <span className="h-full w-3/4 bg-apae-blue" />
           <span className="h-full w-1/4 bg-apae-yellow" />
         </div>
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <Image
               src={LOGO_APAE}
@@ -44,7 +48,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
               <span className="truncate font-display text-[15px] font-extrabold tracking-tight text-primary sm:text-[17px]">
                 {APP_NAME}
               </span>
-              <span className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              <span className="mt-0.5 truncate text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 {APP_TAGLINE}
               </span>
             </span>
@@ -60,7 +64,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
                 <span className="block max-w-[140px] truncate text-xs font-semibold text-foreground">
                   {nome}
                 </span>
-                <span className="block text-[10px] uppercase tracking-wide text-muted-foreground">
+                <span className="block text-xs uppercase tracking-wide text-muted-foreground">
                   {roleLabel}
                 </span>
               </span>
@@ -68,7 +72,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
             <button
               type="button"
               onClick={() => logout()}
-              className="grid h-10 w-10 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="grid h-11 w-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-10 sm:w-10"
               aria-label="Sair da conta"
             >
               <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -77,9 +81,19 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1400px] gap-6 px-4 pb-28 pt-5 sm:px-6 lg:pb-12 lg:pt-6">
+      <div className="mx-auto flex max-w-[1400px] gap-6 pb-28 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 sm:px-6 lg:pb-12 lg:pt-6">
         <SideRail nav={nav} extra={railExtra} />
-        <main className="min-w-0 flex-1">{children}</main>
+        <PullToRefresh className="min-w-0 flex-1">
+          <motion.main
+            key={pathname}
+            initial={reduzirMovimento ? false : { opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={reduzirMovimento ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
+            className="min-w-0"
+          >
+            {children}
+          </motion.main>
+        </PullToRefresh>
       </div>
 
       <MobileNav nav={nav} />

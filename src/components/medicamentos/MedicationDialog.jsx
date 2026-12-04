@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
 import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
@@ -19,7 +19,6 @@ const VAZIO = {
 export default function MedicationDialog({ open, onOpenChange, user, medicamento }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState(VAZIO);
-  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -41,15 +40,36 @@ export default function MedicationDialog({ open, onOpenChange, user, medicamento
 
   const atualizar = (campo) => (event) => setForm((atual) => ({ ...atual, [campo]: event.target.value }));
 
+  const salvarMedicacao = useMutation({
+    mutationFn: (dados) =>
+      medicamento
+        ? base44.entities.Medicamento.update(medicamento.id, dados)
+        : base44.entities.Medicamento.create({ ...dados, paciente_id: user.id }),
+    onMutate: async (dados) => {
+      await queryClient.cancelQueries({ queryKey: ["medicamentos"] });
+      const anterior = queryClient.getQueryData(["medicamentos"]);
+      queryClient.setQueryData(["medicamentos"], (atual = []) =>
+        medicamento
+          ? atual.map((item) => (item.id === medicamento.id ? { ...item, ...dados } : item))
+          : [...atual, { ...dados, id: `otimista-${Date.now()}` }]
+      );
+      return { anterior };
+    },
+    onError: (error, _dados, contexto) => {
+      if (contexto?.anterior) queryClient.setQueryData(["medicamentos"], contexto.anterior);
+      toast.error(error?.message ?? "Não foi possível salvar a medicação.");
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["medicamentos"] }),
+  });
+
   const enviar = async (event) => {
     event.preventDefault();
     if (!form.nome.trim() || !form.dose.trim()) {
       toast.error("Informe o nome e a dose do medicamento.");
       return;
     }
-    setSalvando(true);
     try {
-      const dados = {
+      await salvarMedicacao.mutateAsync({
         nome: form.nome,
         dose: form.dose,
         horarios: form.horarios
@@ -62,21 +82,11 @@ export default function MedicationDialog({ open, onOpenChange, user, medicamento
         data_fim: form.data_fim,
         observacoes: form.observacoes,
         ativo: true,
-      };
-
-      if (medicamento) {
-        await base44.entities.Medicamento.update(medicamento.id, dados);
-      } else {
-        await base44.entities.Medicamento.create({ ...dados, paciente_id: user.id });
-      }
-
-      await queryClient.invalidateQueries({ queryKey: ["medicamentos"] });
+      });
       toast.success(medicamento ? "Medicação atualizada." : "Medicação cadastrada.");
       onOpenChange(false);
-    } catch (error) {
-      toast.error(error?.message ?? "Não foi possível salvar a medicação.");
-    } finally {
-      setSalvando(false);
+    } catch {
+      // o aviso de erro já foi mostrado em onError
     }
   };
 
@@ -109,7 +119,7 @@ export default function MedicationDialog({ open, onOpenChange, user, medicamento
               placeholder="08:00, 20:00"
               className={`${CAMPO} mt-1.5`}
             />
-            <p className="mt-1 text-[11px] text-muted-foreground">Separe os horários por vírgula.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Separe os horários por vírgula.</p>
           </div>
           <div>
             <label className={ROTULO} htmlFor="freq-med">Frequência</label>
@@ -138,8 +148,8 @@ export default function MedicationDialog({ open, onOpenChange, user, medicamento
           <textarea id="obs-med" rows={2} value={form.observacoes} onChange={atualizar("observacoes")} className={`${AREA} mt-1.5`} />
         </div>
 
-        <button type="submit" disabled={salvando} className={`${BOTAO_PRIMARIO} w-full`}>
-          {salvando ? "Salvando..." : medicamento ? "Salvar alterações" : "Cadastrar medicação"}
+        <button type="submit" disabled={salvarMedicacao.isPending} className={`${BOTAO_PRIMARIO} w-full`}>
+          {salvarMedicacao.isPending ? "Salvando..." : medicamento ? "Salvar alterações" : "Cadastrar medicação"}
         </button>
       </form>
     </ResponsiveDialog>

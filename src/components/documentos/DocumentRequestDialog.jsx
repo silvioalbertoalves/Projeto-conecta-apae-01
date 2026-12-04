@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
+import SelectField from "@/components/common/SelectField";
 import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 
 export default function DocumentRequestDialog({
@@ -75,10 +76,15 @@ export default function DocumentRequestDialog({
       <form onSubmit={enviar} className="space-y-3">
         <div>
           <label className={ROTULO} htmlFor="tipo">Tipo de documento</label>
-          <select id="tipo" value={form.tipo} onChange={atualizar("tipo")} className={`${CAMPO} mt-1.5`}>
-            <option value="declaracao">Declaração</option>
-            <option value="atestado">Atestado</option>
-          </select>
+          <SelectField
+            id="tipo"
+            value={form.tipo}
+            onValueChange={(valor) => setForm((atual) => ({ ...atual, tipo: valor }))}
+            options={[
+              { value: "declaracao", label: "Declaração" },
+              { value: "atestado", label: "Atestado" },
+            ]}
+          />
         </div>
 
         <div>
@@ -107,20 +113,19 @@ export default function DocumentRequestDialog({
 
         <div>
           <label className={ROTULO} htmlFor="profissional-doc">Profissional responsável</label>
-          <select
+          <SelectField
             id="profissional-doc"
             value={form.profissional_id}
-            onChange={atualizar("profissional_id")}
-            className={`${CAMPO} mt-1.5`}
-          >
-            <option value="">A definir pela clínica</option>
-            {profissionais.map((item) => (
-              <option key={item.id} value={item.user_id}>
-                {item.nome}
-                {item.especialidade ? ` · ${item.especialidade}` : ""}
-              </option>
-            ))}
-          </select>
+            onValueChange={(valor) => setForm((atual) => ({ ...atual, profissional_id: valor }))}
+            placeholder="A definir pela clínica"
+            options={[
+              { value: "", label: "A definir pela clínica" },
+              ...profissionais.map((item) => ({
+                value: item.user_id,
+                label: `${item.nome}${item.especialidade ? ` · ${item.especialidade}` : ""}`,
+              })),
+            ]}
+          />
         </div>
 
         <button type="submit" disabled={salvando} className={`${BOTAO_PRIMARIO} w-full`}>

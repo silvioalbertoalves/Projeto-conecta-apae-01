@@ -6,7 +6,7 @@ export default function MedicationWidget({ medications = [], compact = false }) 
   if (compact) {
     return (
       <div className="rounded-2xl border border-border bg-card p-4 card-shadow">
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
           <Pill className="h-3.5 w-3.5" aria-hidden="true" />
           Próxima dose
         </p>
@@ -24,7 +24,7 @@ export default function MedicationWidget({ medications = [], compact = false }) 
     <section className="rounded-2xl border border-border bg-card p-5 card-shadow">
       <header className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-base font-bold text-foreground">Minhas medicações</h2>
-        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-primary">
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary">
           {medications.length} em uso
         </span>
       </header>
@@ -39,7 +39,7 @@ export default function MedicationWidget({ medications = [], compact = false }) 
               <p className="truncate text-sm font-semibold text-foreground">{med.name}</p>
               <p className="truncate text-xs text-muted-foreground">{med.dose}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-[11px] font-semibold text-primary ring-1 ring-border">
+            <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-border">
               <Clock className="h-3 w-3" aria-hidden="true" />
               {med.times.join(" · ")}
             </div>

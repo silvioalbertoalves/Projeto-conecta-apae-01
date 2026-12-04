@@ -6,7 +6,7 @@ import StatusPill from "@/components/common/StatusPill";
 export default function NextAppointmentCard({ agendamento }) {
   if (!agendamento) {
     return (
-      <div className="rounded-2xl border border-dashed border-white/25 bg-white/5 p-5 text-sm text-white/75">
+      <div className="rounded-2xl border border-dashed border-primary-foreground/25 bg-primary-foreground/5 p-5 text-sm text-primary-foreground/80">
         Nenhuma consulta agendada pela Central de Regulação.
       </div>
     );
@@ -19,11 +19,11 @@ export default function NextAppointmentCard({ agendamento }) {
       <div className="flex items-start gap-4">
         <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
           <span className="font-display text-2xl font-extrabold leading-none">{dia}</span>
-          <span className="mt-0.5 text-[10px] font-bold uppercase tracking-widest">{mes}</span>
+          <span className="mt-0.5 text-xs font-bold uppercase tracking-widest">{mes}</span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Próxima consulta
             </p>
             <StatusPill status={agendamento.status} />

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Megaphone, Plus, AlertTriangle, Building2, Info } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -14,7 +14,7 @@ import { formatarData } from "@/lib/format";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
 
 const TIPO = {
-  ausencia_profissional: { rotulo: "Ausência de profissional", icone: AlertTriangle, cor: "text-amber-600 bg-amber-50" },
+  ausencia_profissional: { rotulo: "Ausência de profissional", icone: AlertTriangle, cor: "text-amber-600 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/15" },
   problema_empresa: { rotulo: "Problema na empresa", icone: Building2, cor: "text-destructive bg-destructive/10" },
   geral: { rotulo: "Aviso geral", icone: Info, cor: "text-primary bg-secondary" },
 };
@@ -29,18 +29,29 @@ function AvisosPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const queryClient = useQueryClient();
   const [dialogo, setDialogo] = useState(false);
+  const [limite, setLimite] = useState(20);
 
   const { data: avisos = [], isLoading } = useQuery(avisosQuery);
 
-  const encerrar = async (id) => {
-    try {
-      await base44.entities.Aviso.update(id, { ativo: false });
-      await queryClient.invalidateQueries({ queryKey: ["avisos"] });
-      toast.success("Aviso encerrado.");
-    } catch (error) {
+  const encerrarAviso = useMutation({
+    mutationFn: (id) => base44.entities.Aviso.update(id, { ativo: false }),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["avisos"] });
+      const anterior = queryClient.getQueryData(["avisos"]);
+      queryClient.setQueryData(["avisos"], (atual = []) =>
+        atual.map((item) => (item.id === id ? { ...item, ativo: false } : item))
+      );
+      return { anterior };
+    },
+    onError: (error, _id, contexto) => {
+      if (contexto?.anterior) queryClient.setQueryData(["avisos"], contexto.anterior);
       toast.error(error?.message ?? "Não foi possível encerrar o aviso.");
-    }
-  };
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["avisos"] }),
+  });
+
+  const encerrar = (id) =>
+    encerrarAviso.mutate(id, { onSuccess: () => toast.success("Aviso encerrado.") });
 
   return (
     <AppShell role={role} user={user}>
@@ -73,7 +84,7 @@ function AvisosPage() {
           />
         ) : (
           <ul className="space-y-3">
-            {avisos.map((item) => {
+            {avisos.slice(0, limite).map((item) => {
               const meta = TIPO[item.tipo] ?? TIPO.geral;
               const Icone = meta.icone;
               const inativo = item.ativo === false;
@@ -89,17 +100,17 @@ function AvisosPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-heading text-sm font-bold text-foreground">{item.titulo}</p>
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                           {meta.rotulo}
                         </span>
                         {inativo && (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                             Encerrado
                           </span>
                         )}
                       </div>
                       <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{item.mensagem}</p>
-                      <p className="mt-2 text-[11px] text-muted-foreground">
+                      <p className="mt-2 text-xs text-muted-foreground">
                         {formatarData(item.data_inicio)}
                         {item.data_fim ? ` até ${formatarData(item.data_fim)}` : ""}
                         {item.criado_por_nome ? ` · ${item.criado_por_nome}` : ""}
@@ -109,7 +120,7 @@ function AvisosPage() {
                       <button
                         type="button"
                         onClick={() => encerrar(item.id)}
-                        className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground hover:bg-muted"
+                        className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
                       >
                         Encerrar
                       </button>
@@ -118,6 +129,17 @@ function AvisosPage() {
                 </li>
               );
             })}
+            {avisos.length > limite && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setLimite((atual) => atual + 20)}
+                  className="w-full rounded-2xl border border-dashed border-border bg-card px-4 py-3 text-sm font-semibold text-primary hover:bg-muted"
+                >
+                  Mostrar mais avisos
+                </button>
+              </li>
+            )}
           </ul>
         )}
       </div>

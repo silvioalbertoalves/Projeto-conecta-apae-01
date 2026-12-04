@@ -75,13 +75,71 @@
   }
 }
 
+/* Reserva para quando o JavaScript ainda não marcou o tema: segue o sistema. */
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    color-scheme: dark;
+    --background: 214 45% 8%;
+    --foreground: 210 40% 98%;
+    --card: 214 40% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 214 40% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 213 100% 79%;
+    --primary-foreground: 212 58% 16%;
+    --secondary: 214 30% 18%;
+    --secondary-foreground: 213 100% 85%;
+    --muted: 214 30% 18%;
+    --muted-foreground: 213 20% 68%;
+    --accent: 214 30% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 28% 22%;
+    --input: 214 28% 22%;
+    --ring: 213 100% 70%;
+    --apae-blue: 213 100% 79%;
+    --apae-yellow: 48 100% 55%;
+    --apae-navy: 210 40% 98%;
+    --apae-light: 213 100% 79%;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
 
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
   body {
     @apply bg-background text-foreground font-body antialiased;
+  }
+
+  /* Controles não selecionam texto; conteúdo, campos e documentos continuam selecionáveis. */
+  button,
+  a,
+  label,
+  [role="button"],
+  [role="tab"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  p,
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  .print-sheet,
+  .print-sheet * {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
   }
 
   h1,
@@ -95,6 +153,23 @@
 @layer utilities {
   .card-shadow {
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+
+  /* Áreas seguras do iOS/Android, com 0 quando não existem. */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pb-safe-nav {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pb-safe-sheet {
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .overscroll-contain-y {
+    overscroll-behavior: contain;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -117,6 +192,14 @@
     margin: 0 !important;
     padding: 0 !important;
     max-width: 100% !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* O papel impresso é sempre claro, mesmo com o app no modo escuro. */
+  .print-sheet * {
+    color: #000 !important;
+    background-color: transparent !important;
   }
 
   @page {

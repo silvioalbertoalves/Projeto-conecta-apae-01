@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Clock, Plus, Check, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -42,15 +42,25 @@ function EscalaPage() {
   const horasPrevistas = doMes.reduce((total, item) => total + horasDoTurno(item), 0);
   const faltas = escalas.filter((item) => item.status === "falta").length;
 
-  const atualizarStatus = async (id, status, mensagem) => {
-    try {
-      await base44.entities.Escala.update(id, { status });
-      await queryClient.invalidateQueries({ queryKey: ["escalas"] });
-      toast.success(mensagem);
-    } catch (error) {
+  const mudarStatus = useMutation({
+    mutationFn: ({ id, status }) => base44.entities.Escala.update(id, { status }),
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: ["escalas"] });
+      const anterior = queryClient.getQueryData(["escalas"]);
+      queryClient.setQueryData(["escalas"], (atual = []) =>
+        atual.map((item) => (item.id === id ? { ...item, status } : item))
+      );
+      return { anterior };
+    },
+    onError: (error, _dados, contexto) => {
+      if (contexto?.anterior) queryClient.setQueryData(["escalas"], contexto.anterior);
       toast.error(error?.message ?? "Não foi possível atualizar o turno.");
-    }
-  };
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["escalas"] }),
+  });
+
+  const atualizarStatus = (id, status, mensagem) =>
+    mudarStatus.mutate({ id, status }, { onSuccess: () => toast.success(mensagem) });
 
   if (role !== "profissional") {
     return (
@@ -126,7 +136,7 @@ function EscalaPage() {
                     <button
                       type="button"
                       onClick={() => atualizarStatus(item.id, "cumprido", "Turno marcado como cumprido.")}
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:min-h-[40px]"
                     >
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       Cumprido
@@ -134,7 +144,7 @@ function EscalaPage() {
                     <button
                       type="button"
                       onClick={() => atualizarStatus(item.id, "falta", "Falta registrada.")}
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-border px-3 text-xs font-semibold text-muted-foreground hover:bg-muted"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border px-3 text-xs font-semibold text-muted-foreground hover:bg-muted sm:min-h-[40px]"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                       Falta

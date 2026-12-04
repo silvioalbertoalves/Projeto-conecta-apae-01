@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
+import SelectField from "@/components/common/SelectField";
 import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 import { hojeISO } from "@/lib/format";
 
@@ -12,18 +13,37 @@ const TIPOS = [
   { valor: "geral", rotulo: "Aviso geral" },
 ];
 
+const VAZIO = {
+  tipo: "ausencia_profissional",
+  titulo: "",
+  mensagem: "",
+  data_inicio: hojeISO(),
+  data_fim: "",
+};
+
 export default function AvisoDialog({ open, onOpenChange, user }) {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({
-    tipo: "ausencia_profissional",
-    titulo: "",
-    mensagem: "",
-    data_inicio: hojeISO(),
-    data_fim: "",
-  });
-  const [salvando, setSalvando] = useState(false);
+  const [form, setForm] = useState(VAZIO);
 
   const atualizar = (campo) => (event) => setForm((atual) => ({ ...atual, [campo]: event.target.value }));
+
+  const publicar = useMutation({
+    mutationFn: (dados) => base44.entities.Aviso.create(dados),
+    onMutate: async (dados) => {
+      await queryClient.cancelQueries({ queryKey: ["avisos"] });
+      const anterior = queryClient.getQueryData(["avisos"]);
+      queryClient.setQueryData(["avisos"], (atual = []) => [
+        { ...dados, id: `otimista-${Date.now()}` },
+        ...atual,
+      ]);
+      return { anterior };
+    },
+    onError: (error, _dados, contexto) => {
+      if (contexto?.anterior) queryClient.setQueryData(["avisos"], contexto.anterior);
+      toast.error(error?.message ?? "Não foi possível publicar o aviso.");
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["avisos"] }),
+  });
 
   const enviar = async (event) => {
     event.preventDefault();
@@ -31,23 +51,20 @@ export default function AvisoDialog({ open, onOpenChange, user }) {
       toast.error("Informe o título e a mensagem do aviso.");
       return;
     }
-    setSalvando(true);
     try {
-      await base44.entities.Aviso.create({
+      await publicar.mutateAsync({
         ...form,
         profissional_id: form.tipo === "ausencia_profissional" ? user.id : "",
-        profissional_nome: form.tipo === "ausencia_profissional" ? user.full_name || user.email : "",
+        profissional_nome:
+          form.tipo === "ausencia_profissional" ? user.full_name || user.email : "",
         criado_por_nome: user.full_name || user.email,
         ativo: true,
       });
-      await queryClient.invalidateQueries({ queryKey: ["avisos"] });
       toast.success("Aviso publicado.");
       onOpenChange(false);
-      setForm({ tipo: "ausencia_profissional", titulo: "", mensagem: "", data_inicio: hojeISO(), data_fim: "" });
-    } catch (error) {
-      toast.error(error?.message ?? "Não foi possível publicar o aviso.");
-    } finally {
-      setSalvando(false);
+      setForm(VAZIO);
+    } catch {
+      // o aviso de erro já foi mostrado em onError
     }
   };
 
@@ -61,11 +78,12 @@ export default function AvisoDialog({ open, onOpenChange, user }) {
       <form onSubmit={enviar} className="space-y-3">
         <div>
           <label className={ROTULO} htmlFor="tipo-aviso">Tipo</label>
-          <select id="tipo-aviso" value={form.tipo} onChange={atualizar("tipo")} className={`${CAMPO} mt-1.5`}>
-            {TIPOS.map((item) => (
-              <option key={item.valor} value={item.valor}>{item.rotulo}</option>
-            ))}
-          </select>
+          <SelectField
+            id="tipo-aviso"
+            value={form.tipo}
+            onValueChange={(valor) => setForm((atual) => ({ ...atual, tipo: valor }))}
+            options={TIPOS.map((item) => ({ value: item.valor, label: item.rotulo }))}
+          />
         </div>
 
         <div>
@@ -89,8 +107,8 @@ export default function AvisoDialog({ open, onOpenChange, user }) {
           </div>
         </div>
 
-        <button type="submit" disabled={salvando} className={`${BOTAO_PRIMARIO} w-full`}>
-          {salvando ? "Publicando..." : "Publicar aviso"}
+        <button type="submit" disabled={publicar.isPending} className={`${BOTAO_PRIMARIO} w-full`}>
+          {publicar.isPending ? "Publicando..." : "Publicar aviso"}
         </button>
       </form>
     </ResponsiveDialog>

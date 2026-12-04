@@ -4,7 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
-import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
+import SelectField from "@/components/common/SelectField";
+import { AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 
 export default function NewDocumentDialog({ open, onOpenChange, user, pacientes = [] }) {
   const queryClient = useQueryClient();
@@ -54,18 +55,12 @@ export default function NewDocumentDialog({ open, onOpenChange, user, pacientes 
       <form onSubmit={enviar} className="space-y-3">
         <div>
           <label className={ROTULO} htmlFor="paciente-doc">Paciente</label>
-          <select
+          <SelectField
             id="paciente-doc"
             value={form.paciente_id}
-            onChange={atualizar("paciente_id")}
-            className={`${CAMPO} mt-1.5`}
-            required
-          >
-            <option value="">Selecione...</option>
-            {pacientes.map((item) => (
-              <option key={item.id} value={item.id}>{item.nome}</option>
-            ))}
-          </select>
+            onValueChange={(valor) => setForm((atual) => ({ ...atual, paciente_id: valor }))}
+            options={pacientes.map((item) => ({ value: item.id, label: item.nome }))}
+          />
           {pacientes.length === 0 && (
             <p className="mt-1.5 text-xs text-muted-foreground">
               Você ainda não tem pacientes na sua agenda.
@@ -75,10 +70,15 @@ export default function NewDocumentDialog({ open, onOpenChange, user, pacientes 
 
         <div>
           <label className={ROTULO} htmlFor="tipo-novo">Tipo</label>
-          <select id="tipo-novo" value={form.tipo} onChange={atualizar("tipo")} className={`${CAMPO} mt-1.5`}>
-            <option value="declaracao">Declaração</option>
-            <option value="atestado">Atestado</option>
-          </select>
+          <SelectField
+            id="tipo-novo"
+            value={form.tipo}
+            onValueChange={(valor) => setForm((atual) => ({ ...atual, tipo: valor }))}
+            options={[
+              { value: "declaracao", label: "Declaração" },
+              { value: "atestado", label: "Atestado" },
+            ]}
+          />
         </div>
 
         <div>

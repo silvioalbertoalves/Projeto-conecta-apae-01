@@ -81,12 +81,12 @@ function FaltasPage() {
                     </p>
                     <StatusPill status={item.status} />
                   </div>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold capitalize text-muted-foreground">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold capitalize text-muted-foreground">
                     {item.tipo}
                   </span>
                 </div>
                 <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{item.motivo}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                   {item.prazo_limite && <span>Prazo: {formatarData(item.prazo_limite)}</span>}
                   {item.atestado_file_uri && (
                     <button

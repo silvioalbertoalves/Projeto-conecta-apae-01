@@ -10,7 +10,7 @@ export default function AlertsBanner({ alerts = [] }) {
           <AlertTriangle className="h-[18px] w-[18px]" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-destructive">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-destructive">
             Aviso importante
           </p>
           {alerts.map((alert) => (

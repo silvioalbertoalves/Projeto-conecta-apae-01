@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CalendarDays } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -29,15 +29,25 @@ function AgendaPage() {
     (item) => item.data < hoje || ["cancelado", "recusado", "realizado"].includes(item.status)
   );
 
-  const atualizar = async (id, dados, mensagem) => {
-    try {
-      await base44.entities.Agendamento.update(id, dados);
-      await queryClient.invalidateQueries({ queryKey: ["agendamentos"] });
-      toast.success(mensagem);
-    } catch (error) {
+  const atualizarConsulta = useMutation({
+    mutationFn: ({ id, dados }) => base44.entities.Agendamento.update(id, dados),
+    onMutate: async ({ id, dados }) => {
+      await queryClient.cancelQueries({ queryKey: ["agendamentos"] });
+      const anterior = queryClient.getQueryData(["agendamentos"]);
+      queryClient.setQueryData(["agendamentos"], (atual = []) =>
+        atual.map((item) => (item.id === id ? { ...item, ...dados } : item))
+      );
+      return { anterior };
+    },
+    onError: (error, _variaveis, contexto) => {
+      if (contexto?.anterior) queryClient.setQueryData(["agendamentos"], contexto.anterior);
       toast.error(error?.message ?? "Não foi possível atualizar o agendamento.");
-    }
-  };
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["agendamentos"] }),
+  });
+
+  const atualizar = (id, dados, mensagem) =>
+    atualizarConsulta.mutate({ id, dados }, { onSuccess: () => toast.success(mensagem) });
 
   return (
     <AppShell role={role} user={user}>

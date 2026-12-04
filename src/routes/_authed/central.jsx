@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import SelectField from "@/components/common/SelectField";
 import AppointmentCard from "@/components/agenda/AppointmentCard";
 import { agendamentosQuery, profissionaisQuery } from "@/lib/queries";
 import { notificarAgendamento } from "@/lib/server-fns";
@@ -143,43 +144,32 @@ function CentralPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={ROTULO} htmlFor="paciente-central">Paciente</label>
-                <select
+                <SelectField
                   id="paciente-central"
                   value={form.paciente_id}
-                  onChange={atualizar("paciente_id")}
-                  className={`${CAMPO} mt-1.5`}
-                  required
-                >
-                  <option value="">Selecione...</option>
-                  {pacientes.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.full_name || item.email}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(valor) => setForm((atual) => ({ ...atual, paciente_id: valor }))}
+                  options={pacientes.map((item) => ({
+                    value: item.id,
+                    label: item.full_name || item.email,
+                  }))}
+                />
                 {pacientes.length === 0 && (
-                  <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  <p className="mt-1.5 text-xs text-muted-foreground">
                     Nenhum paciente cadastrado ainda.
                   </p>
                 )}
               </div>
               <div>
                 <label className={ROTULO} htmlFor="profissional-central">Profissional</label>
-                <select
+                <SelectField
                   id="profissional-central"
                   value={form.profissional_id}
-                  onChange={atualizar("profissional_id")}
-                  className={`${CAMPO} mt-1.5`}
-                  required
-                >
-                  <option value="">Selecione...</option>
-                  {profissionaisAprovados.map((item) => (
-                    <option key={item.id} value={item.user_id}>
-                      {item.nome}
-                      {item.especialidade ? ` · ${item.especialidade}` : ""}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(valor) => setForm((atual) => ({ ...atual, profissional_id: valor }))}
+                  options={profissionaisAprovados.map((item) => ({
+                    value: item.user_id,
+                    label: `${item.nome}${item.especialidade ? ` · ${item.especialidade}` : ""}`,
+                  }))}
+                />
               </div>
             </div>
 

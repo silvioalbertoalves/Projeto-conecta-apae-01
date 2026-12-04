@@ -102,7 +102,7 @@ function AprovacoesPage() {
                       Registro: {item.registro || "—"}
                       {item.email ? ` · ${item.email}` : ""}
                     </p>
-                    <p className="mt-0.5 text-[11px] uppercase tracking-wide text-muted-foreground">
+                    <p className="mt-0.5 text-xs uppercase tracking-wide text-muted-foreground">
                       Pedido em {formatarDataHora(item.created_date)}
                     </p>
                   </div>

@@ -209,6 +209,32 @@ export const registrarAcessoDocumento = createServerFn({ method: "POST" })
   });
 
 /**
+ * Exclui a conta do usuário autenticado e os registros ligados a ela.
+ * Roda com privilégio de serviço porque o próprio usuário não pode apagar a
+ * conta pela API; o alvo é sempre o id da sessão, nunca um id enviado pelo navegador.
+ */
+export const excluirConta = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const servico = context.getBase44().asServiceRole;
+    const id = context.user.id;
+
+    await servico.entities.Agendamento.deleteMany({ paciente_id: id });
+    await servico.entities.Agendamento.deleteMany({ profissional_id: id });
+    await servico.entities.Documento.deleteMany({ paciente_id: id });
+    await servico.entities.Documento.deleteMany({ profissional_id: id });
+    await servico.entities.Medicamento.deleteMany({ paciente_id: id });
+    await servico.entities.Ouvidoria.deleteMany({ autor_id: id });
+    await servico.entities.JustificativaFalta.deleteMany({ profissional_id: id });
+    await servico.entities.Escala.deleteMany({ profissional_id: id });
+    await servico.entities.Aviso.deleteMany({ profissional_id: id });
+    await servico.entities.Profissional.deleteMany({ user_id: id });
+
+    await servico.entities.User.delete(id);
+    return { excluida: true };
+  });
+
+/**
  * Envia ao paciente o aviso de consulta marcada e grava o resultado no próprio
  * agendamento, para a Central saber se o aviso saiu.
  */

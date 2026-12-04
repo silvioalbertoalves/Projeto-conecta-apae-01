@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { User, LogOut, Loader2 } from "lucide-react";
+import { User, LogOut, Loader2, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
-import { definirPerfil } from "@/lib/server-fns";
+import { definirPerfil, excluirConta } from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { CAMPO, AREA, BOTAO_PRIMARIO, BOTAO_SECUNDARIO, ROTULO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/perfil")({
@@ -29,7 +40,9 @@ function PerfilPage() {
     registro_profissional: "",
   });
   const [salvando, setSalvando] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
   const salvarPerfil = useServerFn(definirPerfil);
+  const apagarConta = useServerFn(excluirConta);
 
   useEffect(() => {
     setForm({
@@ -83,6 +96,18 @@ function PerfilPage() {
     }
   };
 
+  const excluir = async () => {
+    setExcluindo(true);
+    try {
+      await apagarConta();
+      toast.success("Sua conta foi excluída.");
+      logout();
+    } catch (error) {
+      toast.error(error?.message ?? "Não foi possível excluir a conta.");
+      setExcluindo(false);
+    }
+  };
+
   return (
     <AppShell role={role} user={user}>
       <div className="space-y-6">
@@ -101,7 +126,7 @@ function PerfilPage() {
               <p className="font-heading text-base font-bold text-foreground">{user.full_name || "Sem nome"}</p>
               <p className="text-xs text-muted-foreground">{user.email}</p>
             </div>
-            <span className="ml-auto rounded-full bg-primary px-3 py-1 text-[11px] font-semibold capitalize text-primary-foreground">
+            <span className="ml-auto rounded-full bg-primary px-3 py-1 text-xs font-semibold capitalize text-primary-foreground">
               {role}
             </span>
           </div>
@@ -115,7 +140,7 @@ function PerfilPage() {
                 key={valor}
                 type="button"
                 onClick={() => trocarTipo(valor)}
-                className={`min-h-[36px] rounded-full px-4 text-xs font-semibold capitalize transition-colors ${
+                className={`min-h-[44px] rounded-full px-4 text-xs font-semibold capitalize transition-colors sm:min-h-[36px] ${
                   role === valor
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-card"
@@ -174,6 +199,49 @@ function PerfilPage() {
             </button>
           </div>
         </form>
+
+        <section className="rounded-2xl border border-destructive/30 bg-card p-5 card-shadow">
+          <p className="font-heading text-base font-bold text-foreground">Excluir minha conta</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Apaga seu cadastro e todos os registros ligados a ele. A exclusão é definitiva e não pode
+            ser desfeita.
+          </p>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button
+                type="button"
+                className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-destructive/40 px-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Excluir minha conta
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Excluir sua conta definitivamente?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Esta ação não pode ser desfeita. Ao confirmar, serão apagados:
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                <li>seu cadastro e o acesso ao portal;</li>
+                <li>consultas agendadas, documentos e medicações;</li>
+                <li>escalas, justificativas de falta e avisos que você publicou;</li>
+                <li>manifestações registradas na ouvidoria.</li>
+              </ul>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={excluir}
+                  disabled={excluindo}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {excluindo ? "Excluindo..." : "Excluir conta"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </section>
       </div>
     </AppShell>
   );

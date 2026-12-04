@@ -13,7 +13,7 @@ export default function ResponsiveDialog({ open, onOpenChange, title, descriptio
             <DrawerTitle className="font-heading">{title}</DrawerTitle>
             {description && <DrawerDescription>{description}</DrawerDescription>}
           </DrawerHeader>
-          <div className="overflow-y-auto px-4 pb-8">{children}</div>
+          <div className="overflow-y-auto overscroll-contain-y px-4 pb-safe-sheet">{children}</div>
         </DrawerContent>
       </Drawer>
     );
@@ -21,7 +21,7 @@ export default function ResponsiveDialog({ open, onOpenChange, title, descriptio
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto overscroll-contain-y sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-heading">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}

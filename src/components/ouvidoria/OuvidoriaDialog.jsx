@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { enviarOuvidoria } from "@/lib/server-fns";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
+import SelectField from "@/components/common/SelectField";
 import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 
 const TIPOS = [
@@ -70,11 +71,12 @@ export default function OuvidoriaDialog({ open, onOpenChange, user }) {
       <form onSubmit={enviar} className="space-y-3">
         <div>
           <label className={ROTULO} htmlFor="tipo-ouv">Tipo de manifestação</label>
-          <select id="tipo-ouv" value={form.tipo} onChange={atualizar("tipo")} className={`${CAMPO} mt-1.5`}>
-            {TIPOS.map((item) => (
-              <option key={item.valor} value={item.valor}>{item.rotulo}</option>
-            ))}
-          </select>
+          <SelectField
+            id="tipo-ouv"
+            value={form.tipo}
+            onValueChange={(valor) => setForm((atual) => ({ ...atual, tipo: valor }))}
+            options={TIPOS.map((item) => ({ value: item.valor, label: item.rotulo }))}
+          />
         </div>
 
         <div>
@@ -102,7 +104,7 @@ export default function OuvidoriaDialog({ open, onOpenChange, user }) {
           />
         </div>
 
-        <p className="rounded-xl bg-secondary/70 px-3 py-2 text-[11px] leading-relaxed text-primary">
+        <p className="rounded-xl bg-secondary/70 px-3 py-2 text-xs leading-relaxed text-primary">
           Destinos fixos: oeiras@apaepi.org (corpo diretivo) e silvioalbertoalves@gmail.com
           (supervisor geral).
         </p>
