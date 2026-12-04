@@ -34,16 +34,19 @@ function CentralPage() {
 
   const { data: agendamentos = [] } = useQuery(agendamentosQuery);
   const { data: profissionais = [] } = useQuery(profissionaisQuery);
-  const { data: usuarios = [] } = useQuery({
-    queryKey: ["usuarios"],
+  // Só os pacientes, filtrados no servidor: a lista de usuários inteira não é
+  // carregada, então o volume de contas não pesa no navegador.
+  const { data: pacientes = [] } = useQuery({
+    queryKey: ["usuarios", "pacientes"],
     queryFn: async () => {
-      const lista = await base44.entities.User.list();
-      return Array.isArray(lista) ? lista : lista?.items ?? [];
+      const pagina = await base44.entities.User.filter(
+        { tipo: "paciente" },
+        { sort: "full_name", limit: 500 }
+      );
+      return Array.isArray(pagina) ? pagina : pagina?.items ?? [];
     },
     enabled: user.role === "admin",
   });
-
-  const pacientes = usuarios.filter((item) => item.tipo === "paciente");
   const atualizar = (campo) => (event) => setForm((atual) => ({ ...atual, [campo]: event.target.value }));
 
   const agendar = async (event) => {

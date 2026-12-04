@@ -28,6 +28,11 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
     if (registro.created_by_id !== context.user.id && context.user.role !== "admin") {
       throw Object.assign(new Error("Sem permissão"), { status: 403 });
     }
+    // Já encaminhado uma vez: não repete o envio (evita disparo em massa chamando
+    // a mesma manifestação várias vezes).
+    if (registro.email_enviado) {
+      return { enviado: true, detalhe: registro.email_detalhe ?? "" };
+    }
 
     const corpo = [
       `Tipo: ${TIPO_LABEL[registro.tipo] ?? registro.tipo}`,
@@ -38,23 +43,25 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
       registro.mensagem,
     ].join("\n");
 
-    let enviado = false;
-    const resultados = [];
-    for (const destino of DESTINATARIOS) {
-      try {
-        await servico.integrations.Core.SendEmail({
-          to: destino,
-          from_name: "Ouvidoria Apae Oeiras",
-          subject: `[Ouvidoria] ${TIPO_LABEL[registro.tipo] ?? registro.tipo} — ${registro.assunto}`,
-          body: corpo,
-        });
-        enviado = true;
-        resultados.push(`${destino}: enviado`);
-      } catch (error) {
-        resultados.push(`${destino}: ${error?.message ?? "falha no envio"}`);
-      }
-    }
-    const detalhe = resultados.join(" | ").slice(0, 900);
+    // Os envios saem em paralelo: um destinatário lento não segura o outro nem
+    // estoura o tempo da função quando há várias manifestações ao mesmo tempo.
+    const resultados = await Promise.all(
+      DESTINATARIOS.map(async (destino) => {
+        try {
+          await servico.integrations.Core.SendEmail({
+            to: destino,
+            from_name: "Ouvidoria Apae Oeiras",
+            subject: `[Ouvidoria] ${TIPO_LABEL[registro.tipo] ?? registro.tipo} — ${registro.assunto}`,
+            body: corpo,
+          });
+          return { ok: true, texto: `${destino}: enviado` };
+        } catch (error) {
+          return { ok: false, texto: `${destino}: ${error?.message ?? "falha no envio"}` };
+        }
+      })
+    );
+    const enviado = resultados.some((item) => item.ok);
+    const detalhe = resultados.map((item) => item.texto).join(" | ").slice(0, 900);
 
     await servico.entities.Ouvidoria.update(data.id, {
       email_enviado: enviado,
