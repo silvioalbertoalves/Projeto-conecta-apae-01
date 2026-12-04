@@ -138,8 +138,9 @@ export const definirPerfil = createServerFn({ method: "POST" })
   .validator(z.object({ tipo: z.enum(["paciente", "profissional"]) }))
   .handler(async ({ data, context }) => {
     const servico = context.getBase44().asServiceRole;
+    const ehDono = context.user.role === "admin";
 
-    if (data.tipo === "profissional") {
+    if (data.tipo === "profissional" && !ehDono) {
       const cadastros = await servico.entities.Profissional.filter({ user_id: context.user.id });
       const lista = Array.isArray(cadastros) ? cadastros : cadastros?.items ?? [];
       const cadastro = lista[0];

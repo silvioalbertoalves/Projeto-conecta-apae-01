@@ -63,6 +63,7 @@ function PerfilPage() {
       if (novo === "profissional") {
         const existentes = await base44.entities.Profissional.filter({ user_id: user.id });
         if (!existentes.length) {
+          const ehDono = user.role === "admin";
           await base44.entities.Profissional.create({
             user_id: user.id,
             nome: user.full_name || user.email,
@@ -70,7 +71,11 @@ function PerfilPage() {
             registro: user.registro_profissional ?? "",
             email: user.email,
             ativo: true,
-            status: "pendente",
+            // O dono do app não fica preso na fila de aprovação da própria conta.
+            status: ehDono ? "aprovado" : "pendente",
+            ...(ehDono
+              ? { aprovado_por: user.email, aprovado_em: new Date().toISOString() }
+              : {}),
           });
         }
       }

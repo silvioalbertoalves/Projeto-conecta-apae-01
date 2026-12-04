@@ -1,6 +1,10 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useState } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { motion, useReducedMotion } from "framer-motion";
 import { LogOut } from "lucide-react";
+import { toast } from "sonner";
+import { definirPerfil } from "@/lib/server-fns";
 import { Image } from "@/components/ui/image";
 import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
 import { useAuth } from "@/lib/AuthContext";
@@ -22,12 +26,36 @@ function initials(name) {
 }
 
 export default function AppShell({ role = "paciente", user, railExtra, children }) {
-  const { user: authUser, logout } = useAuth();
+  const { user: authUser, logout, refresh } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const reduzirMovimento = useReducedMotion();
-  const nav = navFor(role, authUser?.role === "admin");
+  const navigate = useNavigate();
+  const trocarPerfil = useServerFn(definirPerfil);
+  const [trocando, setTrocando] = useState(false);
+  const ehDono = authUser?.role === "admin";
+  const nav = navFor(role, ehDono);
   const nome = user?.full_name || user?.email || "Paciente";
   const roleLabel = ROLE_LABEL[role] ?? "Paciente";
+
+  // Dono/administrador alterna entre paciente e profissional sem depender de aprovação.
+  const selecionarPerfil = async (novo) => {
+    if (novo === role || trocando) return;
+    setTrocando(true);
+    try {
+      await trocarPerfil({ data: { tipo: novo } });
+      await refresh();
+      toast.success(
+        novo === "profissional"
+          ? "Agora você está no perfil profissional."
+          : "Agora você está no perfil paciente."
+      );
+      navigate({ to: "/" });
+    } catch (error) {
+      toast.error(error?.message ?? "Não foi possível trocar o perfil.");
+    } finally {
+      setTrocando(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,7 +83,11 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
           </Link>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <RoleSwitch role={role} className="hidden md:flex" />
+            <RoleSwitch
+              role={role}
+              className="hidden md:flex"
+              onSelect={ehDono ? selecionarPerfil : undefined}
+            />
             <div className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-1 sm:pr-3">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-xs font-bold text-primary">
                 {initials(nome)}
