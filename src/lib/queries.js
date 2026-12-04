@@ -42,7 +42,8 @@ export const profissionaisQuery = queryOptions({
 
 export const eventosQuery = queryOptions({
   queryKey: ["eventos"],
-  queryFn: () => listar("EventoCalendario"),
+  queryFn: async () =>
+    itens(await base44.entities.EventoCalendario.list({ sort: "data", limit: 500 })),
 });
 
 export const ouvidoriaQuery = queryOptions({

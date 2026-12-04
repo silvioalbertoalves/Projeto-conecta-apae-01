@@ -5,6 +5,7 @@ import { CalendarHeart } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import YearCalendar from "@/components/calendario/YearCalendar";
+import EventosDoAno from "@/components/calendario/EventosDoAno";
 import LoadingState from "@/components/common/LoadingState";
 import { agendamentosQuery, eventosQuery } from "@/lib/queries";
 
@@ -31,7 +32,7 @@ function CalendarioPage() {
         <PageHeader
           eyebrow="Calendário"
           title="Calendário do ano"
-          description="Feriados, datas comemorativas e suas consultas em um só lugar."
+          description="Feriados do Piauí e de Oeiras, datas comemorativas e da APAE, e suas consultas. Toque em um dia para ver os detalhes."
           action={
             <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1">
               {anos.map((valor) => (
@@ -60,7 +61,10 @@ function CalendarioPage() {
             Nenhuma data cadastrada para {ano}.
           </p>
         ) : (
-          <YearCalendar ano={ano} eventos={doAno} agendamentos={consultas} />
+          <>
+            <YearCalendar ano={ano} eventos={doAno} agendamentos={consultas} />
+            <EventosDoAno ano={ano} eventos={doAno} />
+          </>
         )}
       </div>
     </AppShell>

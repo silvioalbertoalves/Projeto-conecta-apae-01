@@ -68,6 +68,9 @@ export default function YearCalendar({ ano, eventos = [], agendamentos = [] }) {
                   const comemorativa = (eventosPorData[data] ?? []).some(
                     (e) => e.tipo === "data_comemorativa"
                   );
+                  const institucional = (eventosPorData[data] ?? []).some(
+                    (e) => e.tipo === "institucional"
+                  );
                   const consulta = (agendamentosPorData[data] ?? []).length > 0;
                   const ativo = data === selecionado;
                   const hoje = data === hojeISO();
@@ -91,6 +94,7 @@ export default function YearCalendar({ ano, eventos = [], agendamentos = [] }) {
                       {dia}
                       <span className="absolute -bottom-0.5 flex gap-0.5">
                         {comemorativa && <span className="h-1 w-1 rounded-full bg-purple-500" />}
+                        {institucional && <span className="h-1 w-1 rounded-full bg-primary" />}
                         {consulta && <span className="h-1 w-1 rounded-full bg-accent" />}
                       </span>
                     </button>
@@ -104,13 +108,16 @@ export default function YearCalendar({ ano, eventos = [], agendamentos = [] }) {
 
       <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-destructive" /> Feriado
+          <span className="h-2 w-2 rounded-full bg-destructive" /> Feriado ou ponto facultativo (número em vermelho)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-purple-500" /> Data comemorativa
+          <span className="h-2 w-2 rounded-full bg-primary" /> Data da APAE (ponto azul)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-accent" /> Consulta agendada
+          <span className="h-2 w-2 rounded-full bg-purple-500" /> Data comemorativa (ponto roxo)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-accent" /> Consulta agendada (ponto amarelo)
         </span>
       </div>
 
