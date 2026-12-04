@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AppleIcon } from "./AppleIcon";
 import { GoogleIcon } from "./GoogleIcon";
 import { signInWithProvider } from "@/lib/authMfaFlow";
 import { returnToSearch } from "@/lib/authReturnTo";
@@ -54,14 +53,6 @@ export function GoogleButton({ returnTo, onError }) {
   return (
     <ProviderButton provider="google" serviceName="o Google" icon={<GoogleIcon className="mr-2 h-5 w-5" />} returnTo={returnTo} onError={onError}>
       Continuar com Google
-    </ProviderButton>
-  );
-}
-
-export function AppleButton({ returnTo, onError }) {
-  return (
-    <ProviderButton provider="apple" serviceName="a Apple" icon={<AppleIcon className="mr-2 h-5 w-5" />} returnTo={returnTo} onError={onError}>
-      Continuar com Apple
     </ProviderButton>
   );
 }

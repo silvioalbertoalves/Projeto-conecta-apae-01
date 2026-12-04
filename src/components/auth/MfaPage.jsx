@@ -14,10 +14,9 @@ const PROVIDERS = [
   { id: "google", flag: "enable_google_login", name: "Google" },
   { id: "microsoft", flag: "enable_microsoft_login", name: "Microsoft" },
   { id: "facebook", flag: "enable_facebook_login", name: "Facebook" },
-  { id: "apple", flag: "enable_apple_login", name: "Apple" },
 ];
 
-// The /mfa page: finishes a Google, Microsoft, Facebook, Apple or SSO sign-in that needs a second step
+// The /mfa page: finishes a Google, Microsoft, Facebook or SSO sign-in that needs a second step
 // (?mfa_code=…), and opened directly it is the two-factor authentication settings page.
 export function MfaPage() {
   const returnTo = safeReturnTo();
