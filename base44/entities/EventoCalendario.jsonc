@@ -36,11 +36,7 @@
     "tipo"
   ],
   "rls": {
-    "read": {
-      "user_condition": {
-        "role": "user"
-      }
-    },
+    "read": {},
     "create": {
       "user_condition": {
         "role": "admin"
