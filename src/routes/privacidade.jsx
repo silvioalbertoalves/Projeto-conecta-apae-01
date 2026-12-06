@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DPO_CONTATO, INSTITUICAO, POLITICA_ATUALIZADA_EM, POLITICA_VERSAO } from "@/lib/lgpd";
+import {
+  DPO_CONTATO,
+  DPO_NOME,
+  INSTITUICAO,
+  POLITICA_ATUALIZADA_EM,
+  POLITICA_VERSAO,
+} from "@/lib/lgpd";
 
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
@@ -100,7 +106,7 @@ function PrivacidadePage() {
           <h2 className="font-heading text-lg font-bold">7. Encarregado de Dados (DPO)</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Para exercer seus direitos ou esclarecer dúvidas sobre privacidade, fale com o
-            Encarregado de Dados da {INSTITUICAO}:{" "}
+            Encarregado de Dados da {INSTITUICAO}, {DPO_NOME}:{" "}
             <a href={`mailto:${DPO_CONTATO}`} className="font-semibold text-primary hover:underline">
               {DPO_CONTATO}
             </a>
