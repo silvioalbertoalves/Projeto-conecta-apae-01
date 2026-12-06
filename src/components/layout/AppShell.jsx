@@ -8,6 +8,7 @@ import { definirPerfil } from "@/lib/server-fns";
 import { Image } from "@/components/ui/image";
 import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
 import { useAuth } from "@/lib/AuthContext";
+import useSair from "@/hooks/useSair";
 import { navFor, ROLE_LABEL } from "@/lib/nav";
 import PullToRefresh from "./PullToRefresh";
 import RoleSwitch from "./RoleSwitch";
@@ -26,7 +27,8 @@ function initials(name) {
 }
 
 export default function AppShell({ role = "paciente", user, railExtra, children }) {
-  const { user: authUser, logout, refresh } = useAuth();
+  const { user: authUser, refresh } = useAuth();
+  const sair = useSair();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const reduzirMovimento = useReducedMotion();
   const navigate = useNavigate();
@@ -103,7 +105,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
             </div>
             <button
               type="button"
-              onClick={() => logout()}
+              onClick={() => sair()}
               className="grid h-11 w-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-10 sm:w-10"
               aria-label="Sair da conta"
             >

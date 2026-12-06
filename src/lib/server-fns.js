@@ -304,3 +304,36 @@ export const notificarAgendamento = createServerFn({ method: "POST" })
       return { enviado: false, detalhe };
     }
   });
+
+/**
+ * Grava um evento no log de acessos. A identidade vem sempre da sessão
+ * autenticada, nunca do navegador.
+ */
+export const registrarLogAcesso = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      acao: z.enum(["entrada", "saida", "inatividade"]),
+      rota: z.string().max(300).optional(),
+    })
+  )
+  .handler(async ({ data, context }) => {
+    const servico = context.getBase44().asServiceRole;
+    const rotulos = {
+      entrada: "Entrada na plataforma",
+      saida: "Saída da conta",
+      inatividade: "Sessão encerrada por inatividade",
+    };
+
+    await servico.entities.LogAcesso.create({
+      usuario_id: context.user.id,
+      usuario_nome: context.user.full_name || context.user.email,
+      usuario_email: context.user.email,
+      acao: data.acao,
+      rota: data.rota ?? "",
+      quando: new Date().toISOString(),
+      detalhe: rotulos[data.acao],
+    });
+
+    return { ok: true };
+  });

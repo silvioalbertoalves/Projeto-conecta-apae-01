@@ -1,0 +1,56 @@
+{
+  "name": "LogAcesso",
+  "type": "object",
+  "properties": {
+    "usuario_id": {
+      "type": "string"
+    },
+    "usuario_nome": {
+      "type": "string"
+    },
+    "usuario_email": {
+      "type": "string"
+    },
+    "acao": {
+      "type": "string",
+      "enum": [
+        "entrada",
+        "saida",
+        "inatividade"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "yellow"
+      ],
+      "default": "entrada"
+    },
+    "rota": {
+      "type": "string"
+    },
+    "quando": {
+      "type": "string"
+    },
+    "detalhe": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "usuario_id",
+    "acao"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": false,
+    "delete": false
+  }
+}

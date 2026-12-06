@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
 import { definirPerfil, excluirConta } from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
+import useSair from "@/hooks/useSair";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import {
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/_authed/perfil")({
 function PerfilPage() {
   const { user: doContexto } = Route.useRouteContext();
   const { user: aoVivo, refresh, logout } = useAuth();
+  const sair = useSair();
   const user = aoVivo ?? doContexto;
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const [form, setForm] = useState({
@@ -198,7 +200,7 @@ function PerfilPage() {
               {salvando && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Salvar alterações
             </button>
-            <button type="button" onClick={() => logout()} className={BOTAO_SECUNDARIO}>
+            <button type="button" onClick={() => sair()} className={BOTAO_SECUNDARIO}>
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sair da conta
             </button>
