@@ -94,7 +94,25 @@
       ]
     },
     "create": {
-      "data.profissional_id": "{{user.id}}"
+      "$and": [
+        {
+          "$or": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        },
+        {
+          "data.profissional_id": "{{user.id}}"
+        }
+      ]
     },
     "update": {
       "user_condition": {

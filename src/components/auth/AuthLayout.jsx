@@ -1,3 +1,6 @@
+import { Link } from "@tanstack/react-router";
+import { DPO_CONTATO } from "@/lib/lgpd";
+
 // Full-screen card shared by the auth pages; it sets its own color tokens so it stays readable under any theme.
 export function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
@@ -17,6 +20,19 @@ export function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
         </div>
         <div className="rounded-2xl border border-border bg-card p-8 text-card-foreground shadow-sm">{children}</div>
         {footer && <p className="mt-6 text-center text-sm text-muted-foreground">{footer}</p>}
+        <div className="mt-8 space-y-1 text-center text-xs text-muted-foreground">
+          <p>
+            <Link to="/privacidade" className="font-medium text-primary hover:underline">
+              Política de Privacidade e Termos de Uso
+            </Link>
+          </p>
+          <p>
+            Encarregado de Dados (DPO):{" "}
+            <a href={`mailto:${DPO_CONTATO}`} className="hover:underline">
+              {DPO_CONTATO}
+            </a>
+          </p>
+        </div>
       </div>
       </div>
     </div>

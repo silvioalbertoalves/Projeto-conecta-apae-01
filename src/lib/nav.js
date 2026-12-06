@@ -45,7 +45,7 @@ export function navFor(role, isAdmin = false) {
     { to: "/gestao", label: "Painel de gestão", icon: ShieldCheck },
     { to: "/central", label: "Central de Regulação", icon: Building2 },
     { to: "/aprovacoes", label: "Aprovações", icon: UserCheck },
-    { to: "/logs", label: "Logs de acesso", icon: ScrollText },
+    { to: "/logs", label: "Auditoria", icon: ScrollText },
     ...base.slice(1),
   ];
 }

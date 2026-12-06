@@ -79,7 +79,25 @@
       ]
     },
     "create": {
-      "data.paciente_id": "{{user.id}}"
+      "$and": [
+        {
+          "$or": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        },
+        {
+          "data.paciente_id": "{{user.id}}"
+        }
+      ]
     },
     "update": {
       "$or": [

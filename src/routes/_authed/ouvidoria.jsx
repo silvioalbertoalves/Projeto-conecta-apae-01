@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MessagesSquare, Plus, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { auditar } from "@/lib/auditoria";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -37,8 +38,14 @@ function OuvidoriaPage() {
   const isAdmin = user.role === "admin";
 
   const enviarResposta = useMutation({
-    mutationFn: ({ id, texto }) =>
-      base44.entities.Ouvidoria.update(id, { resposta: texto, status: "respondido" }),
+    mutationFn: async ({ id, texto }) => {
+      const atualizada = await base44.entities.Ouvidoria.update(id, {
+        resposta: texto,
+        status: "respondido",
+      });
+      auditar("editar", "Ouvidoria", id);
+      return atualizada;
+    },
     onMutate: async ({ id, texto }) => {
       await queryClient.cancelQueries({ queryKey: ["ouvidoria"] });
       const anterior = queryClient.getQueryData(["ouvidoria"]);

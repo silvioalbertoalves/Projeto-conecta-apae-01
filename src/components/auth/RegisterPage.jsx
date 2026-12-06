@@ -1,5 +1,7 @@
 import { Lock, Mail, UserPlus } from "lucide-react";
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { POLITICA_VERSAO } from "@/lib/lgpd";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -39,6 +41,7 @@ export function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [aceite, setAceite] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [step, setStep] = useState("form");
   const [error, setError] = useState("");
@@ -88,7 +91,16 @@ export function RegisterPage() {
         setBusy(false);
         return;
       }
-      if (result?.access_token) base44.auth.setToken(result.access_token);
+      if (result?.access_token) {
+        base44.auth.setToken(result.access_token);
+        // Registra no perfil a data e a hora do aceite dos termos (primeiro acesso).
+        await base44.auth
+          .updateMe({
+            consentimento_lgpd_em: new Date().toISOString(),
+            consentimento_lgpd_versao: POLITICA_VERSAO,
+          })
+          .catch(() => {});
+      }
       window.location.href = returnTo;
     } catch (err) {
       // Verified server-side but the answer never arrived: the code is spent and
@@ -195,7 +207,27 @@ export function RegisterPage() {
             <Input id="register-confirm" type="password" autoComplete="new-password" placeholder="••••••••" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-12 pl-10" disabled={busy} required />
           </div>
         </div>
-        <SubmitButton busy={busy} busyLabel="Criando conta...">
+        <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={aceite}
+            onChange={(event) => setAceite(event.target.checked)}
+            className="mt-0.5 h-4 w-4"
+            required
+          />
+          <span>
+            Li e aceito os{" "}
+            <Link
+              to="/privacidade"
+              target="_blank"
+              className="font-medium text-primary hover:underline"
+            >
+              Termos de Uso e a Política de Privacidade
+            </Link>
+            .
+          </span>
+        </label>
+        <SubmitButton busy={busy} busyLabel="Criando conta..." disabled={!aceite || busy}>
           Criar conta
         </SubmitButton>
       </form>

@@ -125,6 +125,13 @@ export const assinarDocumento = createServerFn({ method: "POST" })
       detalhe: `${documento.tipo === "atestado" ? "Atestado" : "Declaração"} de ${documento.paciente_nome ?? "paciente"}`,
     });
 
+    await gravarAuditoria(servico, context.user, {
+      acao: "editar",
+      entidade: "Documento",
+      registro_id: documento.id,
+      detalhe: "Assinatura do documento",
+    });
+
     return { assinaturaData };
   });
 
@@ -206,6 +213,14 @@ export const registrarAcessoDocumento = createServerFn({ method: "POST" })
       detalhe: `${documento.tipo === "atestado" ? "Atestado" : "Declaração"} de ${documento.paciente_nome ?? "paciente"}`,
     });
 
+    await gravarAuditoria(servico, context.user, {
+      acao: "visualizar",
+      entidade: "Documento",
+      registro_id: documento.id,
+      detalhe:
+        data.acao === "imprimiu" ? "Impressão do documento" : "Visualização do documento",
+    });
+
     return { ok: true };
   });
 
@@ -230,6 +245,13 @@ export const excluirConta = createServerFn({ method: "POST" })
     await servico.entities.Escala.deleteMany({ profissional_id: id });
     await servico.entities.Aviso.deleteMany({ profissional_id: id });
     await servico.entities.Profissional.deleteMany({ user_id: id });
+
+    await gravarAuditoria(servico, context.user, {
+      acao: "excluir",
+      entidade: "Conta",
+      registro_id: id,
+      detalhe: "Exclusão da própria conta e dos registros ligados a ela",
+    });
 
     await servico.entities.User.delete(id);
     return { excluida: true };
@@ -305,9 +327,22 @@ export const notificarAgendamento = createServerFn({ method: "POST" })
     }
   });
 
+/** Grava um evento na trilha de auditoria (leitura restrita a administradores). */
+async function gravarAuditoria(servico, usuario, dados) {
+  await servico.entities.AuditLogs.create({
+    usuario_id: usuario.id,
+    usuario_nome: usuario.full_name || usuario.email,
+    usuario_email: usuario.email,
+    quando: new Date().toISOString(),
+    ...dados,
+  });
+}
+
+const ACAO_SESSAO = { entrada: "login", saida: "logout", inatividade: "inatividade" };
+
 /**
- * Grava um evento no log de acessos. A identidade vem sempre da sessão
- * autenticada, nunca do navegador.
+ * Grava um evento de sessão (login, logout ou inatividade) na trilha de
+ * auditoria. A identidade vem sempre da sessão autenticada.
  */
 export const registrarLogAcesso = createServerFn({ method: "POST" })
   .middleware([requireUser])
@@ -325,15 +360,57 @@ export const registrarLogAcesso = createServerFn({ method: "POST" })
       inatividade: "Sessão encerrada por inatividade",
     };
 
-    await servico.entities.LogAcesso.create({
-      usuario_id: context.user.id,
-      usuario_nome: context.user.full_name || context.user.email,
-      usuario_email: context.user.email,
-      acao: data.acao,
-      rota: data.rota ?? "",
-      quando: new Date().toISOString(),
-      detalhe: rotulos[data.acao],
+    await gravarAuditoria(servico, context.user, {
+      acao: ACAO_SESSAO[data.acao],
+      entidade: "Sessão",
+      registro_id: context.user.id,
+      detalhe: [rotulos[data.acao], data.rota].filter(Boolean).join(" · "),
     });
 
     return { ok: true };
+  });
+
+const ENTIDADES_AUDITADAS = [
+  "Agendamento",
+  "Documento",
+  "Medicamento",
+  "JustificativaFalta",
+  "Ouvidoria",
+  "Profissional",
+];
+
+/**
+ * Registra uma ação sobre dados de paciente. Antes de gravar, confirma que o
+ * usuário realmente tem acesso ao registro citado (as regras de segurança valem
+ * aqui como no navegador), para não aceitar entradas forjadas.
+ */
+export const registrarAuditoria = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      acao: z.enum(["visualizar", "criar", "editar", "excluir"]),
+      entidade: z.enum(ENTIDADES_AUDITADAS),
+      registro_id: z.string().min(1).max(64),
+    })
+  )
+  .handler(async ({ data, context }) => {
+    const cliente = context.getBase44();
+
+    // Numa exclusão o registro já não existe para conferir o acesso.
+    if (data.acao !== "excluir") {
+      try {
+        await cliente.entities[data.entidade].get(data.registro_id);
+      } catch (error) {
+        if (error?.status === 404) return { registrado: false };
+        throw error;
+      }
+    }
+
+    await gravarAuditoria(cliente.asServiceRole, context.user, {
+      acao: data.acao,
+      entidade: data.entidade,
+      registro_id: data.registro_id,
+    });
+
+    return { registrado: true };
   });

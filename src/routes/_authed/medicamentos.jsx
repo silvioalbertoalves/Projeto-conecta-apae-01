@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pill, Plus, Pencil, Trash2, Clock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { auditar } from "@/lib/auditoria";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -39,7 +40,11 @@ function MedicamentosPage() {
   const { data: medicamentos = [], isLoading } = useQuery(medicamentosQuery);
 
   const excluirMedicacao = useMutation({
-    mutationFn: (id) => base44.entities.Medicamento.delete(id),
+    mutationFn: async (id) => {
+      const removido = await base44.entities.Medicamento.delete(id);
+      auditar("excluir", "Medicamento", id);
+      return removido;
+    },
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ["medicamentos"] });
       const anterior = queryClient.getQueryData(["medicamentos"]);

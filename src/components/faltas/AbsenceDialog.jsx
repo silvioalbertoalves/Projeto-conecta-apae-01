@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { auditar } from "@/lib/auditoria";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
@@ -35,7 +36,7 @@ export default function AbsenceDialog({ open, onOpenChange, user }) {
         atestado_nome = arquivo.name;
       }
 
-      await base44.entities.JustificativaFalta.create({
+      const criada = await base44.entities.JustificativaFalta.create({
         profissional_id: user.id,
         profissional_nome: user.full_name || user.email,
         data_falta: form.data_falta,
@@ -46,6 +47,7 @@ export default function AbsenceDialog({ open, onOpenChange, user }) {
         status: "pendente",
         prazo_limite: somarDias(form.data_falta, 5),
       });
+      auditar("criar", "JustificativaFalta", criada);
 
       await queryClient.invalidateQueries({ queryKey: ["justificativas"] });
       toast.success("Justificativa enviada para análise.");

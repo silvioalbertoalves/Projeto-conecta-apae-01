@@ -38,6 +38,13 @@
     },
     "observacoes_saude": {
       "type": "string"
+    },
+    "consentimento_lgpd_em": {
+      "type": "string",
+      "description": "Data e hora do aceite dos Termos de Uso e da Pol\u00edtica de Privacidade"
+    },
+    "consentimento_lgpd_versao": {
+      "type": "string"
     }
   }
 }

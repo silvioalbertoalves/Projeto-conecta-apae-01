@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { auditar } from "@/lib/auditoria";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -34,6 +35,7 @@ export default function NewDocumentDialog({ open, onOpenChange, user, pacientes 
         status: "solicitado",
         solicitado_por: "profissional",
       });
+      auditar("criar", "Documento", criado);
       await queryClient.invalidateQueries({ queryKey: ["documentos"] });
       onOpenChange(false);
       toast.success("Documento criado. Redija e assine para emitir.");

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { auditar } from "@/lib/auditoria";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
@@ -41,10 +42,19 @@ export default function MedicationDialog({ open, onOpenChange, user, medicamento
   const atualizar = (campo) => (event) => setForm((atual) => ({ ...atual, [campo]: event.target.value }));
 
   const salvarMedicacao = useMutation({
-    mutationFn: (dados) =>
-      medicamento
-        ? base44.entities.Medicamento.update(medicamento.id, dados)
-        : base44.entities.Medicamento.create({ ...dados, paciente_id: user.id }),
+    mutationFn: async (dados) => {
+      if (medicamento) {
+        const atualizado = await base44.entities.Medicamento.update(medicamento.id, dados);
+        auditar("editar", "Medicamento", medicamento.id);
+        return atualizado;
+      }
+      const criado = await base44.entities.Medicamento.create({
+        ...dados,
+        paciente_id: user.id,
+      });
+      auditar("criar", "Medicamento", criado);
+      return criado;
+    },
     onMutate: async (dados) => {
       await queryClient.cancelQueries({ queryKey: ["medicamentos"] });
       const anterior = queryClient.getQueryData(["medicamentos"]);

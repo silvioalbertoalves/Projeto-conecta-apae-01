@@ -87,7 +87,25 @@
   ],
   "rls": {
     "create": {
-      "data.user_id": "{{user.id}}"
+      "$and": [
+        {
+          "$or": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        },
+        {
+          "data.user_id": "{{user.id}}"
+        }
+      ]
     },
     "read": {
       "$or": [
@@ -104,14 +122,32 @@
       ]
     },
     "update": {
-      "$or": [
+      "$and": [
         {
-          "data.user_id": "{{user.id}}"
+          "$or": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
         },
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "$or": [
+            {
+              "data.user_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
         }
       ]
     },

@@ -9,13 +9,13 @@ import LoadingState from "@/components/common/LoadingState";
 import { formatarDataHora, itens } from "@/lib/format";
 
 const ACAO = {
-  entrada: {
-    rotulo: "Entrada",
+  login: {
+    rotulo: "Login",
     classe:
       "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30",
   },
-  saida: {
-    rotulo: "Saída",
+  logout: {
+    rotulo: "Logout",
     classe:
       "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-500/20 dark:text-slate-200 dark:ring-slate-500/30",
   },
@@ -24,10 +24,30 @@ const ACAO = {
     classe:
       "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
   },
+  visualizar: {
+    rotulo: "Visualização",
+    classe:
+      "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-500/30",
+  },
+  criar: {
+    rotulo: "Criação",
+    classe:
+      "bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30",
+  },
+  editar: {
+    rotulo: "Edição",
+    classe:
+      "bg-purple-50 text-purple-700 ring-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:ring-purple-500/30",
+  },
+  excluir: {
+    rotulo: "Exclusão",
+    classe:
+      "bg-red-50 text-red-700 ring-red-200 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30",
+  },
 };
 
 export const Route = createFileRoute("/_authed/logs")({
-  head: () => ({ meta: [{ title: "Logs de acesso · Conecta Apae Oeiras" }] }),
+  head: () => ({ meta: [{ title: "Auditoria · Conecta Apae Oeiras" }] }),
   component: LogsPage,
 });
 
@@ -36,9 +56,9 @@ function LogsPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
 
   const { data: logs = [], isLoading } = useQuery({
-    queryKey: ["logs-acesso"],
+    queryKey: ["audit-logs"],
     queryFn: async () =>
-      itens(await base44.entities.LogAcesso.list({ sort: "-created_date", limit: 100 })),
+      itens(await base44.entities.AuditLogs.list({ sort: "-created_date", limit: 100 })),
     enabled: user.role === "admin",
   });
 
@@ -48,7 +68,7 @@ function LogsPage() {
         <EmptyState
           icon={Building2}
           title="Acesso restrito"
-          description="Somente a direção da APAE pode consultar os logs de acesso."
+          description="Somente a direção da APAE pode consultar a trilha de auditoria."
         />
       </AppShell>
     );
@@ -59,8 +79,8 @@ function LogsPage() {
       <div className="space-y-6">
         <PageHeader
           eyebrow="Segurança"
-          title="Logs de acesso"
-          description="Entradas, saídas e sessões encerradas por inatividade. Os 100 registros mais recentes."
+          title="Trilha de auditoria"
+          description="Login, logout, visualização, criação, edição e exclusão de dados. Os 100 registros mais recentes."
         />
 
         {isLoading ? (
@@ -69,12 +89,12 @@ function LogsPage() {
           <EmptyState
             icon={ScrollText}
             title="Nenhum registro ainda"
-            description="As entradas e saídas dos usuários aparecerão aqui."
+            description="As ações sobre os dados dos pacientes aparecerão aqui."
           />
         ) : (
           <ul className="space-y-2">
             {logs.map((item) => {
-              const meta = ACAO[item.acao] ?? ACAO.entrada;
+              const meta = ACAO[item.acao] ?? ACAO.visualizar;
               return (
                 <li
                   key={item.id}
@@ -86,7 +106,8 @@ function LogsPage() {
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {item.usuario_email}
-                      {item.rota ? ` · ${item.rota}` : ""}
+                      {item.entidade ? ` · ${item.entidade}` : ""}
+                      {item.registro_id ? ` #${String(item.registro_id).slice(0, 8)}` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
