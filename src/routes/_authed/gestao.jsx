@@ -13,6 +13,7 @@ import AtestadoPendente from "@/components/gestao/AtestadoPendente";
 import AvisoAtivo from "@/components/gestao/AvisoAtivo";
 import BuscaPacientes from "@/components/gestao/BuscaPacientes";
 import GraficosAtendimentos from "@/components/gestao/GraficosAtendimentos";
+import RelatorioMensalPdf from "@/components/gestao/RelatorioMensalPdf";
 import { itens } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/gestao")({
@@ -110,6 +111,7 @@ function GestaoPage() {
           eyebrow="Gestão"
           title="Painel de gestão"
           description="Atestados aguardando análise e avisos ativos de toda a rede APAE em um só lugar."
+          action={<RelatorioMensalPdf />}
         />
 
         <BuscaPacientes />
