@@ -414,3 +414,95 @@ export const registrarAuditoria = createServerFn({ method: "POST" })
 
     return { registrado: true };
   });
+
+/**
+ * Avisa os pacientes com atendimento no dia da falta registrada pelo profissional,
+ * informando que a consulta será remarcada pela Central de Regulação.
+ */
+export const notificarFalta = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => {
+    const servico = context.getBase44().asServiceRole;
+    const falta = await servico.entities.JustificativaFalta.get(data.id);
+
+    if (!falta) {
+      throw Object.assign(new Error("Justificativa não encontrada"), { status: 404 });
+    }
+    const autorizado =
+      falta.profissional_id === context.user.id || context.user.role === "admin";
+    if (!autorizado) {
+      throw Object.assign(new Error("Sem permissão"), { status: 403 });
+    }
+    // Já avisado uma vez: não repete os e-mails.
+    if (falta.aviso_enviado) {
+      return { enviados: 0, semEmail: 0, falhas: 0, detalhe: falta.aviso_detalhe ?? "" };
+    }
+
+    const resposta = await servico.entities.Agendamento.filter(
+      {
+        profissional_id: falta.profissional_id,
+        data: falta.data_falta,
+        status: { $in: ["solicitado", "confirmado"] },
+      },
+      { sort: "hora_inicio", limit: 100 }
+    );
+    const agendamentos = Array.isArray(resposta) ? resposta : resposta?.items ?? [];
+
+    const [ano, mes, dia] = String(falta.data_falta ?? "").slice(0, 10).split("-");
+    const dataFormatada = ano ? `${dia}/${mes}/${ano}` : "data informada";
+    let enviados = 0;
+    let semEmail = 0;
+    let falhas = 0;
+
+    for (const agendamento of agendamentos) {
+      if (!agendamento.paciente_email) {
+        semEmail += 1;
+        continue;
+      }
+
+      const corpo = [
+        `Olá, ${agendamento.paciente_nome ?? "paciente"}!`,
+        "",
+        "Informamos que o atendimento abaixo precisará ser remarcado, pois o profissional registrou falta nesta data:",
+        "",
+        `Data: ${dataFormatada}`,
+        `Horário: ${agendamento.hora_inicio ?? "—"}${
+          agendamento.hora_fim ? ` às ${agendamento.hora_fim}` : ""
+        }`,
+        `Atendimento: ${agendamento.terapia ?? "—"}`,
+        `Profissional: ${agendamento.profissional_nome ?? falta.profissional_nome ?? "—"}`,
+        "",
+        "A Central de Regulação entrará em contato para definir a nova data. A falta não será registrada ao paciente.",
+        "",
+        "Conecta APAE Oeiras",
+      ].join("\n");
+
+      try {
+        await servico.integrations.Core.SendEmail({
+          to: agendamento.paciente_email,
+          from_name: "APAE Oeiras",
+          subject: `Atendimento a remarcar: ${dataFormatada} às ${agendamento.hora_inicio ?? ""}`,
+          body: corpo,
+        });
+        enviados += 1;
+      } catch {
+        falhas += 1;
+      }
+    }
+
+    const detalhe = [
+      `${enviados} aviso(s) enviado(s)`,
+      semEmail ? `${semEmail} paciente(s) sem e-mail` : "",
+      falhas ? `${falhas} com falha` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    await servico.entities.JustificativaFalta.update(data.id, {
+      aviso_enviado: enviados > 0,
+      aviso_detalhe: detalhe,
+    });
+
+    return { enviados, semEmail, falhas, detalhe };
+  });

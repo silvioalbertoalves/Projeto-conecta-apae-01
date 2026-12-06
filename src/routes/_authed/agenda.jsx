@@ -9,6 +9,7 @@ import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import LoadingState from "@/components/common/LoadingState";
 import AppointmentCard from "@/components/agenda/AppointmentCard";
+import AgendaCalendario from "@/components/agenda/AgendaCalendario";
 import { agendamentosQuery } from "@/lib/queries";
 import { hojeISO } from "@/lib/format";
 
@@ -66,6 +67,12 @@ function AgendaPage() {
               : "Consultas definidas pela Central de Regulação do Vale do Canindé (Oeiras-PI)."
           }
         />
+
+        {role === "profissional" && !isLoading && (
+          <AgendaCalendario
+            agendamentos={agendamentos.filter((item) => item.profissional_id === user.id)}
+          />
+        )}
 
         <section className="space-y-3">
           <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-muted-foreground">

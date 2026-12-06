@@ -7,6 +7,7 @@ import ResponsiveDialog from "@/components/common/ResponsiveDialog";
 import SelectField from "@/components/common/SelectField";
 import { CAMPO, AREA, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
 import { hojeISO, somarDias } from "@/lib/format";
+import { notificarFalta } from "@/lib/server-fns";
 
 export default function AbsenceDialog({ open, onOpenChange, user }) {
   const queryClient = useQueryClient();
@@ -49,8 +50,16 @@ export default function AbsenceDialog({ open, onOpenChange, user }) {
       });
       auditar("criar", "JustificativaFalta", criada);
 
+      // Avisa os pacientes do dia sobre a remarcação; se o envio falhar, a
+      // justificativa já registrada continua valendo.
+      const aviso = await notificarFalta({ data: { id: criada.id } }).catch(() => null);
+
       await queryClient.invalidateQueries({ queryKey: ["justificativas"] });
-      toast.success("Justificativa enviada para análise.");
+      toast.success(
+        aviso?.enviados
+          ? `Justificativa enviada. ${aviso.enviados} paciente(s) avisado(s) da remarcação.`
+          : "Justificativa enviada para análise."
+      );
       onOpenChange(false);
       setArquivo(null);
       setForm({ data_falta: hojeISO(), tipo: "posterior", motivo: "" });
