@@ -49,14 +49,18 @@ function corpoLembrete(agendamento: any): string {
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
 
-  // Chamada manual pela gestão exige administrador; a rotina agendada roda sem usuário.
+  // Só a gestão dispara o envio. A rotina agendada roda como o administrador
+  // criador do workflow, então também precisa de sessão autenticada de admin.
   let solicitante: any = null;
   try {
     solicitante = await base44.auth.me();
   } catch {
     solicitante = null;
   }
-  if (solicitante && solicitante.role !== "admin") {
+  if (!solicitante) {
+    return Response.json({ error: "É necessário estar autenticado." }, { status: 401 });
+  }
+  if (solicitante.role !== "admin") {
     return Response.json({ error: "Sem permissão para enviar lembretes." }, { status: 403 });
   }
 
