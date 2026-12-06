@@ -13,6 +13,7 @@ import {
   UserCheck,
   ShieldCheck,
   ScrollText,
+  BarChart3,
 } from "lucide-react";
 
 export const PATIENT_NAV = [
@@ -43,6 +44,7 @@ export function navFor(role, isAdmin = false) {
   return [
     base[0],
     { to: "/gestao", label: "Painel de gestão", icon: ShieldCheck },
+    { to: "/relatorios", label: "Relatórios", icon: BarChart3 },
     { to: "/central", label: "Central de Regulação", icon: Building2 },
     { to: "/aprovacoes", label: "Aprovações", icon: UserCheck },
     { to: "/logs", label: "Auditoria", icon: ScrollText },

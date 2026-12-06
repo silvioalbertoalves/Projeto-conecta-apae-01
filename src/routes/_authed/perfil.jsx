@@ -34,6 +34,7 @@ function PerfilPage() {
   const user = aoVivo ?? doContexto;
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const [form, setForm] = useState({
+    cpf: "",
     telefone: "",
     data_nascimento: "",
     contato_emergencia: "",
@@ -48,6 +49,7 @@ function PerfilPage() {
 
   useEffect(() => {
     setForm({
+      cpf: user.cpf ?? "",
       telefone: user.telefone ?? "",
       data_nascimento: user.data_nascimento ?? "",
       contato_emergencia: user.contato_emergencia ?? "",
@@ -168,6 +170,10 @@ function PerfilPage() {
             <div>
               <label className={ROTULO} htmlFor="nascimento">Data de nascimento</label>
               <input id="nascimento" type="date" value={form.data_nascimento} onChange={atualizar("data_nascimento")} className={`${CAMPO} mt-1.5`} />
+            </div>
+            <div>
+              <label className={ROTULO} htmlFor="cpf-perfil">CPF</label>
+              <input id="cpf-perfil" value={form.cpf} onChange={atualizar("cpf")} placeholder="000.000.000-00" className={`${CAMPO} mt-1.5`} />
             </div>
           </div>
 

@@ -20,6 +20,10 @@
         }
       }
     },
+    "cpf": {
+      "type": "string",
+      "description": "CPF do paciente, usado na busca do painel de gest\u00e3o"
+    },
     "telefone": {
       "type": "string"
     },
