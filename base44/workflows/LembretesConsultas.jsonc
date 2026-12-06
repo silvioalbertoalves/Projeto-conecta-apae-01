@@ -1,10 +1,10 @@
 {
   "name": "Lembretes de consultas",
-  "description": "Envia por e-mail, todos os dias \u00e0s 8h, o lembrete das consultas marcadas para o dia seguinte.",
+  "description": "Envia por e-mail, de segunda a sexta \u00e0s 7h, o lembrete das consultas do dia seguinte (na sexta, das consultas de segunda-feira).",
   "trigger": {
     "config": {
       "trigger_type": "scheduled",
-      "cron_expression": "0 8 * * *",
+      "cron_expression": "0 7 * * 1-5",
       "timezone": "America/Sao_Paulo"
     }
   },

@@ -6,10 +6,14 @@ import { createClientFromRequest } from "npm:@base44/sdk";
 const FUSO = "America/Sao_Paulo";
 const LIMITE = 200;
 
-function dataAmanha(): string {
+// Consultas a lembrar: as de amanhã. Como a instituição atende de segunda a
+// sexta, o fim de semana é pulado — na sexta o lembrete cobre a segunda-feira.
+function dataAlvo(): string {
   const agora = new Date();
   const local = new Date(agora.toLocaleString("en-US", { timeZone: FUSO }));
   local.setDate(local.getDate() + 1);
+  if (local.getDay() === 6) local.setDate(local.getDate() + 2);
+  if (local.getDay() === 0) local.setDate(local.getDate() + 1);
   const mes = String(local.getMonth() + 1).padStart(2, "0");
   const dia = String(local.getDate()).padStart(2, "0");
   return `${local.getFullYear()}-${mes}-${dia}`;
@@ -24,7 +28,7 @@ function corpoLembrete(agendamento: any): string {
   return [
     `Olá, ${agendamento.paciente_nome ?? "paciente"}!`,
     "",
-    "Passando para lembrar da sua consulta na APAE Oeiras amanhã:",
+    "Passando para lembrar da sua consulta na APAE Oeiras:",
     "",
     `Data: ${formatarData(agendamento.data)}`,
     `Horário: ${agendamento.hora_inicio ?? "—"}${
@@ -56,7 +60,7 @@ Deno.serve(async (req) => {
     return Response.json({ error: "Sem permissão para enviar lembretes." }, { status: 403 });
   }
 
-  const data = dataAmanha();
+  const data = dataAlvo();
 
   const resposta = await base44.asServiceRole.entities.Agendamento.filter(
     { data, status: { $in: ["confirmado", "solicitado"] } },
