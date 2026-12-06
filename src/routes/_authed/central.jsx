@@ -12,7 +12,7 @@ import SelectField from "@/components/common/SelectField";
 import AppointmentCard from "@/components/agenda/AppointmentCard";
 import { agendamentosQuery, profissionaisQuery } from "@/lib/queries";
 import { notificarAgendamento } from "@/lib/server-fns";
-import { hojeISO, formatarData } from "@/lib/format";
+import { hojeISO, formatarData, semanaISO } from "@/lib/format";
 import { CAMPO, BOTAO_PRIMARIO, BOTAO_SECUNDARIO, ROTULO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/central")({
@@ -35,6 +35,7 @@ function CentralPage() {
   });
   const [salvando, setSalvando] = useState(false);
   const [enviandoLembretes, setEnviandoLembretes] = useState(false);
+  const [periodo, setPeriodo] = useState("semana");
 
   const { data: agendamentos = [] } = useQuery(agendamentosQuery);
   const { data: profissionais = [] } = useQuery(profissionaisQuery);
@@ -147,6 +148,13 @@ function CentralPage() {
 
   const hoje = hojeISO();
   const futuros = agendamentos.filter((item) => item.data >= hoje && item.status !== "cancelado");
+  // Filtro de período: a semana corrente (segunda a domingo) é o padrão, para o
+  // planejamento da escala.
+  const semana = semanaISO(periodo === "proxima" ? 1 : 0);
+  const visiveis =
+    periodo === "todas"
+      ? futuros
+      : futuros.filter((item) => item.data >= semana.inicio && item.data <= semana.fim);
 
   return (
     <AppShell role={role} user={user}>
@@ -251,17 +259,36 @@ function CentralPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            Agendamentos ativos ({futuros.length})
-          </h2>
-          {futuros.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-muted-foreground">
+              Agendamentos ativos ({visiveis.length})
+            </h2>
+            <div className="w-full sm:w-56">
+              <SelectField
+                id="periodo-central"
+                value={periodo}
+                onValueChange={setPeriodo}
+                options={[
+                  { value: "semana", label: "Semana atual" },
+                  { value: "proxima", label: "Próxima semana" },
+                  { value: "todas", label: "Todas as datas" },
+                ]}
+              />
+            </div>
+          </div>
+          {periodo !== "todas" && (
+            <p className="text-xs text-muted-foreground">
+              {formatarData(semana.inicio)} a {formatarData(semana.fim)}
+            </p>
+          )}
+          {visiveis.length === 0 ? (
             <EmptyState
               icon={Building2}
-              title="Nenhum agendamento ativo"
-              description="Use o formulário acima para definir os horários dos pacientes."
+              title="Nenhum agendamento neste período"
+              description="Troque o período no filtro ou use o formulário acima para marcar um horário."
             />
           ) : (
-            futuros.map((item) => (
+            visiveis.map((item) => (
               <AppointmentCard
                 key={item.id}
                 agendamento={item}

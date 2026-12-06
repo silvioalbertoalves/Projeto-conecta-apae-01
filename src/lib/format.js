@@ -100,6 +100,18 @@ export function somarDias(iso, dias) {
   return data.toISOString().slice(0, 10);
 }
 
+// Segunda a domingo da semana pedida (0 = semana atual, 1 = próxima).
+export function semanaISO(offsetSemanas = 0) {
+  const [ano, mes, dia] = hojeISO().split("-").map(Number);
+  const referencia = new Date(Date.UTC(ano, mes - 1, dia));
+  const diaSemana = referencia.getUTCDay();
+  const deslocamento = diaSemana === 0 ? -6 : 1 - diaSemana;
+  const inicio = new Date(Date.UTC(ano, mes - 1, dia + deslocamento + offsetSemanas * 7));
+  const fim = new Date(inicio);
+  fim.setUTCDate(fim.getUTCDate() + 6);
+  return { inicio: inicio.toISOString().slice(0, 10), fim: fim.toISOString().slice(0, 10) };
+}
+
 export function itens(resposta) {
   if (Array.isArray(resposta)) return resposta;
   return resposta?.items ?? [];
