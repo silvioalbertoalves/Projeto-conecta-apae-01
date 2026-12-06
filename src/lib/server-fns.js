@@ -13,6 +13,55 @@ const TIPO_LABEL = {
 
 
 
+/** Compara CPFs com ou sem pontuação. */
+const somenteDigitos = (valor) => String(valor ?? "").replace(/\D/g, "");
+
+/**
+ * Envia o e-mail pela conta Gmail da APAE quando o conector está autorizado.
+ * Devolve true se a mensagem saiu pelo Gmail; caso contrário, o envio segue
+ * pelo serviço de e-mail do app.
+ */
+async function enviarPeloGmail(servico, { to, subject, body }) {
+  let accessToken;
+  try {
+    ({ accessToken } = await servico.connectors.getConnection("gmail"));
+  } catch {
+    return false;
+  }
+
+  const emBase64 = (texto) => {
+    const bytes = new TextEncoder().encode(texto);
+    let binario = "";
+    bytes.forEach((byte) => {
+      binario += String.fromCharCode(byte);
+    });
+    return btoa(binario);
+  };
+  const emBase64Url = (texto) =>
+    emBase64(texto).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+  const mensagem = [
+    `To: ${to}`,
+    `Subject: =?UTF-8?B?${emBase64(subject)}?=`,
+    "MIME-Version: 1.0",
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    emBase64(body).match(/.{1,76}/g).join("\r\n"),
+  ].join("\r\n");
+
+  const resposta = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ raw: emBase64Url(mensagem) }),
+  });
+
+  return resposta.ok;
+}
+
 /**
  * Encaminha um registro de ouvidoria ao corpo diretivo e ao supervisor geral.
  * Os destinatários são fixos no servidor: o paciente nunca escolhe para quem vai.
@@ -51,6 +100,9 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
     const resultados = await Promise.all(
       DESTINATARIOS.map(async (destino) => {
         try {
+          if (await enviarPeloGmail(servico, { to: destino, subject: assunto, body: corpo })) {
+            return { ok: true, texto: `${destino}: enviado pelo Gmail` };
+          }
           await servico.integrations.Core.SendEmail({
             to: destino,
             from_name: "Ouvidoria Apae Oeiras",
@@ -508,4 +560,43 @@ export const notificarFalta = createServerFn({ method: "POST" })
     });
 
     return { enviados, semEmail, falhas, detalhe };
+  });
+
+/**
+ * Salva os dados do perfil do usuário autenticado e trava CPF repetido:
+ * o mesmo CPF não pode existir em duas contas, seja paciente ou profissional.
+ */
+export const atualizarPerfil = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      cpf: z.string().max(20).optional(),
+      telefone: z.string().max(40).optional(),
+      data_nascimento: z.string().max(20).optional(),
+      contato_emergencia: z.string().max(200).optional(),
+      observacoes_saude: z.string().max(2000).optional(),
+      especialidade: z.string().max(120).optional(),
+      registro_profissional: z.string().max(60).optional(),
+    })
+  )
+  .handler(async ({ data, context }) => {
+    const servico = context.getBase44().asServiceRole;
+    const cpf = somenteDigitos(data.cpf);
+
+    if (cpf) {
+      const resposta = await servico.entities.User.list();
+      const usuarios = Array.isArray(resposta) ? resposta : resposta?.items ?? [];
+      const repetido = usuarios.some(
+        (item) => item.id !== context.user.id && somenteDigitos(item.cpf) === cpf
+      );
+      if (repetido) {
+        throw Object.assign(
+          new Error("Este CPF já está cadastrado em outra conta da APAE."),
+          { status: 409 }
+        );
+      }
+    }
+
+    await servico.entities.User.update(context.user.id, data);
+    return { ok: true };
   });

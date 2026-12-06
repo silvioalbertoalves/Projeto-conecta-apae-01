@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { User, LogOut, Loader2, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
-import { definirPerfil, excluirConta } from "@/lib/server-fns";
+import { definirPerfil, excluirConta, atualizarPerfil } from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
 import useSair from "@/hooks/useSair";
 import AppShell from "@/components/layout/AppShell";
@@ -44,8 +44,10 @@ function PerfilPage() {
   });
   const [salvando, setSalvando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
+  const [erroCpf, setErroCpf] = useState("");
   const salvarPerfil = useServerFn(definirPerfil);
   const apagarConta = useServerFn(excluirConta);
+  const salvarDados = useServerFn(atualizarPerfil);
 
   useEffect(() => {
     setForm({
@@ -94,12 +96,15 @@ function PerfilPage() {
   const salvar = async (event) => {
     event.preventDefault();
     setSalvando(true);
+    setErroCpf("");
     try {
-      await base44.auth.updateMe(form);
+      await salvarDados({ data: form });
       await refresh();
       toast.success("Perfil atualizado.");
     } catch (error) {
-      toast.error(error?.message ?? "Não foi possível salvar o perfil.");
+      const mensagem = error?.message ?? "Não foi possível salvar o perfil.";
+      setErroCpf(mensagem);
+      toast.error(mensagem);
     } finally {
       setSalvando(false);
     }
@@ -174,6 +179,11 @@ function PerfilPage() {
             <div>
               <label className={ROTULO} htmlFor="cpf-perfil">CPF</label>
               <input id="cpf-perfil" value={form.cpf} onChange={atualizar("cpf")} placeholder="000.000.000-00" className={`${CAMPO} mt-1.5`} />
+              {erroCpf && (
+                <p className="mt-1 text-xs font-medium text-destructive" role="alert">
+                  {erroCpf}
+                </p>
+              )}
             </div>
           </div>
 
