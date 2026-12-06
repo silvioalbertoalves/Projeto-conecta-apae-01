@@ -8,6 +8,7 @@ import { assinarDocumento, registrarAcessoDocumento } from "@/lib/server-fns";
 import AppShell from "@/components/layout/AppShell";
 import DocumentSheet from "@/components/documentos/DocumentSheet";
 import HistoricoAcesso from "@/components/documentos/HistoricoAcesso";
+import ModeloPicker from "@/components/documentos/ModeloPicker";
 import StatusPill from "@/components/common/StatusPill";
 import { AREA, BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from "@/lib/ui";
 
@@ -129,6 +130,10 @@ function DocumentoPage() {
                 <p className="mt-1 text-xs text-muted-foreground">
                   A data e a hora da assinatura são registradas no momento em que você assinar.
                 </p>
+                <ModeloPicker
+                  tipo={documento.tipo}
+                  onEscolher={(modelo) => setConteudo(modelo.texto)}
+                />
                 <textarea
                   rows={10}
                   value={conteudo}

@@ -1,4 +1,5 @@
 import { formatarDataHora } from "@/lib/format";
+import { preencherModelo } from "@/lib/modelos";
 import { Image } from "@/components/ui/image";
 import { LOGO_APAE } from "@/lib/brand";
 
@@ -10,6 +11,15 @@ export default function DocumentSheet({ documento }) {
     "pt-BR",
     { timeZone: "America/Sao_Paulo" }
   );
+  // Campos automáticos do modelo (paciente, profissional e data) são resolvidos
+  // aqui, para o papel timbrado sair sempre preenchido na impressão.
+  const conteudo = preencherModelo(documento.conteudo, {
+    paciente: documento.paciente_nome,
+    profissional: documento.assinatura_nome || documento.profissional_nome,
+    data: dataEmissao,
+    terapias: documento.terapias,
+    finalidade: documento.finalidade,
+  });
 
   return (
     <article className="print-sheet mx-auto w-full max-w-[760px] rounded-2xl border border-border bg-card p-7 text-foreground card-shadow sm:p-12">
@@ -55,8 +65,8 @@ export default function DocumentSheet({ documento }) {
       </dl>
 
       <div className="mt-6 min-h-[160px] border-t border-border pt-6 text-sm leading-relaxed">
-        {documento.conteudo ? (
-          <p className="whitespace-pre-line">{documento.conteudo}</p>
+        {conteudo ? (
+          <p className="whitespace-pre-line">{conteudo}</p>
         ) : (
           <p className="italic text-muted-foreground">Conteúdo a ser redigido pelo profissional responsável.</p>
         )}
