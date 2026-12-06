@@ -11,51 +11,7 @@ const TIPO_LABEL = {
   duvida: "Dúvida",
 };
 
-/**
- * Envia o e-mail pela conta Gmail da APAE quando o conector está autorizado.
- * Devolve true se a mensagem saiu pelo Gmail; quando o conector ainda não foi
- * conectado, o envio segue pelo serviço de e-mail do app.
- */
-async function enviarPeloGmail(servico, { to, subject, body }) {
-  let accessToken;
-  try {
-    ({ accessToken } = await servico.connectors.getConnection("gmail"));
-  } catch {
-    return false;
-  }
 
-  const emBase64 = (texto) => {
-    const bytes = new TextEncoder().encode(texto);
-    let binario = "";
-    bytes.forEach((byte) => {
-      binario += String.fromCharCode(byte);
-    });
-    return btoa(binario);
-  };
-  const emBase64Url = (texto) =>
-    emBase64(texto).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
-  const mensagem = [
-    `To: ${to}`,
-    `Subject: =?UTF-8?B?${emBase64(subject)}?=`,
-    "MIME-Version: 1.0",
-    'Content-Type: text/plain; charset="UTF-8"',
-    "Content-Transfer-Encoding: base64",
-    "",
-    emBase64(body).match(/.{1,76}/g).join("\r\n"),
-  ].join("\r\n");
-
-  const resposta = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ raw: emBase64Url(mensagem) }),
-  });
-
-  return resposta.ok;
-}
 
 /**
  * Encaminha um registro de ouvidoria ao corpo diretivo e ao supervisor geral.
@@ -95,9 +51,6 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
     const resultados = await Promise.all(
       DESTINATARIOS.map(async (destino) => {
         try {
-          if (await enviarPeloGmail(servico, { to: destino, subject: assunto, body: corpo })) {
-            return { ok: true, texto: `${destino}: enviado pelo Gmail` };
-          }
           await servico.integrations.Core.SendEmail({
             to: destino,
             from_name: "Ouvidoria Apae Oeiras",
