@@ -70,6 +70,14 @@
     },
     "email_detalhe": {
       "type": "string"
+    },
+    "lembrete_enviado": {
+      "type": "boolean",
+      "description": "Lembrete enviado na v\u00e9spera da consulta",
+      "default": false
+    },
+    "lembrete_detalhe": {
+      "type": "string"
     }
   },
   "required": [

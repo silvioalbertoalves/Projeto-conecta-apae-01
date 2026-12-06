@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Building2, CalendarPlus, Loader2 } from "lucide-react";
+import { Building2, CalendarPlus, Loader2, MailCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { auditar } from "@/lib/auditoria";
 import AppShell from "@/components/layout/AppShell";
@@ -13,7 +13,7 @@ import AppointmentCard from "@/components/agenda/AppointmentCard";
 import { agendamentosQuery, profissionaisQuery } from "@/lib/queries";
 import { notificarAgendamento } from "@/lib/server-fns";
 import { hojeISO, formatarData } from "@/lib/format";
-import { CAMPO, BOTAO_PRIMARIO, ROTULO } from "@/lib/ui";
+import { CAMPO, BOTAO_PRIMARIO, BOTAO_SECUNDARIO, ROTULO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/central")({
   head: () => ({ meta: [{ title: "Central de Regulação · Conecta Apae Oeiras" }] }),
@@ -34,6 +34,7 @@ function CentralPage() {
     local: "",
   });
   const [salvando, setSalvando] = useState(false);
+  const [enviandoLembretes, setEnviandoLembretes] = useState(false);
 
   const { data: agendamentos = [] } = useQuery(agendamentosQuery);
   const { data: profissionais = [] } = useQuery(profissionaisQuery);
@@ -114,6 +115,24 @@ function CentralPage() {
     }
   };
 
+  const enviarLembretes = async () => {
+    setEnviandoLembretes(true);
+    try {
+      const resultado = await base44.functions.invoke("enviarLembretes", {});
+      const dados = resultado?.data ?? resultado;
+      if (dados?.error) throw new Error(dados.error);
+      const partes = [`${dados?.enviados ?? 0} enviados`];
+      if (dados?.falhas) partes.push(`${dados.falhas} com falha`);
+      if (dados?.semEmail) partes.push(`${dados.semEmail} sem e-mail`);
+      toast.success(`Lembretes de amanhã: ${partes.join(", ")}.`);
+      await queryClient.invalidateQueries({ queryKey: ["agendamentos"] });
+    } catch (error) {
+      toast.error(error?.message ?? "Não foi possível enviar os lembretes.");
+    } finally {
+      setEnviandoLembretes(false);
+    }
+  };
+
   if (user.role !== "admin") {
     return (
       <AppShell role={role} user={user}>
@@ -136,6 +155,21 @@ function CentralPage() {
           eyebrow="Regulação"
           title="Central de Regulação"
           description="Território de Desenvolvimento do Vale do Canindé · Central no Município de Oeiras-PI."
+          action={
+            <button
+              type="button"
+              onClick={enviarLembretes}
+              disabled={enviandoLembretes}
+              className={BOTAO_SECUNDARIO}
+            >
+              {enviandoLembretes ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <MailCheck className="h-4 w-4" aria-hidden="true" />
+              )}
+              Enviar lembretes de amanhã
+            </button>
+          }
         />
 
         <section className="rounded-2xl border border-border bg-card p-5 card-shadow">

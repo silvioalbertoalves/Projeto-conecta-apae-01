@@ -1,0 +1,31 @@
+{
+  "name": "Lembretes de consultas",
+  "description": "Envia por e-mail, todos os dias \u00e0s 8h, o lembrete das consultas marcadas para o dia seguinte.",
+  "trigger": {
+    "config": {
+      "trigger_type": "scheduled",
+      "cron_expression": "0 8 * * *",
+      "timezone": "America/Sao_Paulo"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "lembretes-consultas",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "enviarLembretes",
+            "args": {}
+          },
+          "then": "end"
+        }
+      }
+    ]
+  }
+}
