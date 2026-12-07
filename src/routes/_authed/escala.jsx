@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Clock, Plus, Check, X } from "lucide-react";
+import { Clock, Plus, Check, X, Search } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
@@ -10,6 +10,7 @@ import EmptyState from "@/components/common/EmptyState";
 import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
 import ShiftDialog from "@/components/escala/ShiftDialog";
+import BuscaProfissional from "@/components/escala/BuscaProfissional";
 import { escalasQuery } from "@/lib/queries";
 import { formatarData, diaDaSemana, hojeISO } from "@/lib/format";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
@@ -30,8 +31,18 @@ function EscalaPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const queryClient = useQueryClient();
   const [dialogo, setDialogo] = useState(false);
+  const [busca, setBusca] = useState("");
+  const ehGestor = user.role === "admin";
 
   const { data: escalas = [], isLoading } = useQuery(escalasQuery);
+
+  // A gestão enxerga os turnos de todos os profissionais: a busca localiza um cronograma.
+  const termo = busca.trim().toLowerCase();
+  const visiveis = termo
+    ? escalas.filter((item) =>
+        String(item.profissional_nome ?? "").toLowerCase().includes(termo)
+      )
+    : escalas;
   const hoje = hojeISO();
   const mesAtual = hoje.slice(0, 7);
 
@@ -80,7 +91,11 @@ function EscalaPage() {
         <PageHeader
           eyebrow="Escalas"
           title="Escalas e horas trabalhadas"
-          description="Registre seus turnos e acompanhe as horas do mês."
+          description={
+            ehGestor
+              ? "Acompanhe os turnos da rede e localize o cronograma de qualquer profissional pela busca."
+              : "Registre seus turnos e acompanhe as horas do mês."
+          }
           action={
             <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -88,6 +103,10 @@ function EscalaPage() {
             </button>
           }
         />
+
+        {ehGestor && (
+          <BuscaProfissional valor={busca} onChange={setBusca} total={visiveis.length} />
+        )}
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
@@ -111,14 +130,25 @@ function EscalaPage() {
             title="Nenhum turno registrado"
             description="Adicione seus dias e horários de trabalho."
           />
+        ) : visiveis.length === 0 ? (
+          <EmptyState
+            icon={Search}
+            title="Nenhum profissional encontrado"
+            description="Confira a grafia do nome ou limpe a busca para ver todos os turnos."
+          />
         ) : (
           <ul className="space-y-2">
-            {[...escalas].reverse().map((item) => (
+            {[...visiveis].reverse().map((item) => (
               <li
                 key={item.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 card-shadow"
               >
                 <div className="min-w-0">
+                  {ehGestor && item.profissional_nome && (
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+                      {item.profissional_nome}
+                    </p>
+                  )}
                   <div className="flex items-center gap-2">
                     <p className="font-heading text-sm font-bold text-foreground">
                       {formatarData(item.data)}

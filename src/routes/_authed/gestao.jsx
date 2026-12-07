@@ -111,7 +111,6 @@ function GestaoPage() {
           eyebrow="Gestão"
           title="Painel de gestão"
           description="Atestados aguardando análise e avisos ativos de toda a rede APAE em um só lugar."
-          action={<RelatorioMensalPdf />}
         />
 
         <BuscaPacientes />
@@ -119,6 +118,19 @@ function GestaoPage() {
         <ResumoGestao atestados={atestados.length} avisos={avisos.length} />
 
         <GraficosAtendimentos ativo={ehGestor} />
+
+        <section className="space-y-3">
+          <div>
+            <h2 className="font-heading text-lg font-bold text-foreground">Relatório mensal em PDF</h2>
+            <p className="text-sm text-muted-foreground">
+              Escolha o mês e exporte o resumo de atendimentos realizados e de faltas por
+              profissional.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4 card-shadow">
+            <RelatorioMensalPdf />
+          </div>
+        </section>
 
         <section id="atestados" className="scroll-mt-24 space-y-3">
           <div>
