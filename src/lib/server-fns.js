@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { enviarLembretesDeAmanha } from "@/lib/lembretes.server";
 
-const DESTINATARIOS = ["oeiras@apaepi.org", "silvioalbertoalves@gmail.com"];
+const DESTINATARIOS = ["silvioalbertoalves@gmail.com"];
 
 const TIPO_LABEL = {
   reclamacao: "Reclamação",
@@ -64,7 +64,7 @@ async function enviarPeloGmail(servico, { to, subject, body }) {
 }
 
 /**
- * Encaminha um registro de ouvidoria ao corpo diretivo e ao supervisor geral.
+ * Encaminha um registro de ouvidoria ao supervisor geral.
  * Os destinatários são fixos no servidor: o paciente nunca escolhe para quem vai.
  */
 export const enviarOuvidoria = createServerFn({ method: "POST" })

@@ -81,7 +81,7 @@ function OuvidoriaPage() {
         <PageHeader
           eyebrow="Ouvidoria"
           title="Canal de ouvidoria"
-          description="Registre insatisfações, elogios e sugestões. As mensagens vão somente ao corpo diretivo e ao supervisor geral."
+          description="Registre insatisfações, elogios e sugestões. As mensagens vão somente ao supervisor geral."
           action={
             <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -96,8 +96,7 @@ function OuvidoriaPage() {
             Destinos das mensagens
           </p>
           <p className="mt-1.5 text-sm text-foreground">
-            Corpo diretivo: <span className="font-semibold">oeiras@apaepi.org</span> · Supervisor
-            geral: <span className="font-semibold">silvioalbertoalves@gmail.com</span>
+            Supervisor geral: <span className="font-semibold">silvioalbertoalves@gmail.com</span>
           </p>
         </div>
 

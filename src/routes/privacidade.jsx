@@ -79,7 +79,7 @@ function PrivacidadePage() {
           <p className="text-sm leading-relaxed text-muted-foreground">
             Os dados não são vendidos nem cedidos para publicidade. O acesso é restrito aos
             profissionais envolvidos no atendimento e à gestão da unidade. Manifestações da
-            ouvidoria são encaminhadas à direção e à supervisão geral.
+            ouvidoria são encaminhadas ao supervisor geral.
           </p>
         </section>
 

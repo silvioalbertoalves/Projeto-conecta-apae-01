@@ -48,7 +48,7 @@ export default function OuvidoriaDialog({ open, onOpenChange, user }) {
       const resultado = await enviarOuvidoria({ data: { id: registro.id } });
       await queryClient.invalidateQueries({ queryKey: ["ouvidoria"] });
       if (resultado?.enviado) {
-        toast.success("Encaminhada ao corpo diretivo e ao supervisor geral.");
+        toast.success("Encaminhada ao supervisor geral.");
       } else {
         toast.warning(
           "Mensagem registrada. O envio por e-mail depende da configuração do domínio da clínica."
@@ -66,7 +66,7 @@ export default function OuvidoriaDialog({ open, onOpenChange, user }) {
       open={open}
       onOpenChange={onOpenChange}
       title="Ouvidoria"
-      description="Sua mensagem é encaminhada somente ao corpo diretivo e ao supervisor geral."
+      description="Sua mensagem é encaminhada somente ao supervisor geral."
     >
       <form onSubmit={enviar} className="space-y-3">
         <div>
@@ -105,8 +105,7 @@ export default function OuvidoriaDialog({ open, onOpenChange, user }) {
         </div>
 
         <p className="rounded-xl bg-secondary/70 px-3 py-2 text-xs leading-relaxed text-primary">
-          Destinos fixos: oeiras@apaepi.org (corpo diretivo) e silvioalbertoalves@gmail.com
-          (supervisor geral).
+          Destino fixo: silvioalbertoalves@gmail.com (supervisor geral).
         </p>
 
         <button type="submit" disabled={salvando} className={`${BOTAO_PRIMARIO} w-full`}>
