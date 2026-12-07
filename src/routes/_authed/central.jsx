@@ -11,7 +11,7 @@ import EmptyState from "@/components/common/EmptyState";
 import SelectField from "@/components/common/SelectField";
 import AppointmentCard from "@/components/agenda/AppointmentCard";
 import { agendamentosQuery, profissionaisQuery } from "@/lib/queries";
-import { notificarAgendamento } from "@/lib/server-fns";
+import { enviarLembretesAgora, notificarAgendamento } from "@/lib/server-fns";
 import { hojeISO, formatarData, semanaISO } from "@/lib/format";
 import { CAMPO, BOTAO_PRIMARIO, BOTAO_SECUNDARIO, ROTULO } from "@/lib/ui";
 
@@ -119,9 +119,7 @@ function CentralPage() {
   const enviarLembretes = async () => {
     setEnviandoLembretes(true);
     try {
-      const resultado = await base44.functions.invoke("enviarLembretes", {});
-      const dados = resultado?.data ?? resultado;
-      if (dados?.error) throw new Error(dados.error);
+      const dados = await enviarLembretesAgora();
       const partes = [`${dados?.enviados ?? 0} enviados`];
       if (dados?.falhas) partes.push(`${dados.falhas} com falha`);
       if (dados?.semEmail) partes.push(`${dados.semEmail} sem e-mail`);

@@ -1,31 +1,45 @@
 {
-  "name": "Lembretes de consultas",
   "description": "Envia por e-mail, de segunda a sexta \u00e0s 7h, o lembrete das consultas do dia seguinte (na sexta, das consultas de segunda-feira).",
-  "trigger": {
-    "config": {
-      "trigger_type": "scheduled",
-      "cron_expression": "0 7 * * 1-5",
-      "timezone": "America/Sao_Paulo"
-    }
-  },
   "definition": {
     "document": {
       "dsl": "1.0.0",
-      "name": "lembretes-consultas",
+      "name": "lembretes_consultas",
       "version": "1.0",
       "namespace": "base44"
     },
     "do": [
       {
-        "run_function": {
-          "call": "invoke_backend_function",
+        "enviar_lembretes": {
+          "call": "invoke_server_route",
           "with": {
-            "function_name": "enviarLembretes",
-            "args": {}
+            "path": "/api/lembretes",
+            "method": "POST"
           },
-          "then": "end"
+          "then": "end",
+          "x-base44": {
+            "title": "Enviar lembretes de amanh\u00e3",
+            "description": "Consulta os atendimentos do dia seguinte e envia os e-mails"
+          }
         }
       }
     ]
+  },
+  "name": "Lembretes de consultas",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 7 * * 1-5",
+      "one_time_date": null,
+      "timezone": "America/Sao_Paulo",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
   }
 }

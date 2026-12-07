@@ -103,7 +103,8 @@ function PerfilPage() {
       toast.success("Perfil atualizado.");
     } catch (error) {
       const mensagem = error?.message ?? "Não foi possível salvar o perfil.";
-      setErroCpf(mensagem);
+      // O aviso embaixo do CPF é só para o CPF repetido; outros erros ficam no toast.
+      setErroCpf(/cpf/i.test(mensagem) ? mensagem : "");
       toast.error(mensagem);
     } finally {
       setSalvando(false);

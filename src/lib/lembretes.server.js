@@ -1,14 +1,13 @@
-import { createClientFromRequest } from "npm:@base44/sdk";
-
-// Envia o lembrete de consulta aos pacientes com atendimento marcado para amanhã.
-// Roda com privilégio de serviço: não depende de ninguém estar com o app aberto.
+// Envio dos lembretes de consulta (véspera do atendimento).
+// Compartilhado pela rotina agendada (rota /api/lembretes) e pelo botão da
+// Central de Regulação, para que o texto e as regras existam num só lugar.
 
 const FUSO = "America/Sao_Paulo";
 const LIMITE = 200;
 
 // Consultas a lembrar: as de amanhã. Como a instituição atende de segunda a
 // sexta, o fim de semana é pulado — na sexta o lembrete cobre a segunda-feira.
-function dataAlvo(): string {
+export function dataAlvo() {
   const agora = new Date();
   const local = new Date(agora.toLocaleString("en-US", { timeZone: FUSO }));
   local.setDate(local.getDate() + 1);
@@ -19,12 +18,12 @@ function dataAlvo(): string {
   return `${local.getFullYear()}-${mes}-${dia}`;
 }
 
-function formatarData(iso: string | undefined): string {
+function formatarData(iso) {
   const [ano, mes, dia] = String(iso ?? "").slice(0, 10).split("-");
   return ano ? `${dia}/${mes}/${ano}` : "data a confirmar";
 }
 
-function corpoLembrete(agendamento: any): string {
+function corpoLembrete(agendamento) {
   return [
     `Olá, ${agendamento.paciente_nome ?? "paciente"}!`,
     "",
@@ -46,31 +45,18 @@ function corpoLembrete(agendamento: any): string {
     .join("\n");
 }
 
-Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
-
-  // Só a gestão dispara o envio. A rotina agendada roda como o administrador
-  // criador do workflow, então também precisa de sessão autenticada de admin.
-  let solicitante: any = null;
-  try {
-    solicitante = await base44.auth.me();
-  } catch {
-    solicitante = null;
-  }
-  if (!solicitante) {
-    return Response.json({ error: "É necessário estar autenticado." }, { status: 401 });
-  }
-  if (solicitante.role !== "admin") {
-    return Response.json({ error: "Sem permissão para enviar lembretes." }, { status: 403 });
-  }
-
+/**
+ * Envia os lembretes das consultas do dia seguinte e grava o resultado em cada
+ * agendamento. Recebe o cliente com privilégio de serviço.
+ */
+export async function enviarLembretesDeAmanha(servico) {
   const data = dataAlvo();
 
-  const resposta = await base44.asServiceRole.entities.Agendamento.filter(
+  const resposta = await servico.entities.Agendamento.filter(
     { data, status: { $in: ["confirmado", "solicitado"] } },
     { sort: "hora_inicio", limit: LIMITE }
   );
-  const lista: any[] = Array.isArray(resposta) ? resposta : (resposta?.items ?? []);
+  const lista = Array.isArray(resposta) ? resposta : resposta?.items ?? [];
   const pendentes = lista.filter((item) => !item.lembrete_enviado);
 
   let enviados = 0;
@@ -80,14 +66,14 @@ Deno.serve(async (req) => {
   for (const agendamento of pendentes) {
     if (!agendamento.paciente_email) {
       semEmail += 1;
-      await base44.asServiceRole.entities.Agendamento.update(agendamento.id, {
+      await servico.entities.Agendamento.update(agendamento.id, {
         lembrete_detalhe: "Paciente sem e-mail cadastrado",
       });
       continue;
     }
 
     try {
-      await base44.asServiceRole.integrations.Core.SendEmail({
+      await servico.integrations.Core.SendEmail({
         to: agendamento.paciente_email,
         from_name: "APAE Oeiras",
         subject: `Lembrete de consulta: ${formatarData(agendamento.data)} às ${
@@ -95,20 +81,19 @@ Deno.serve(async (req) => {
         }`,
         body: corpoLembrete(agendamento),
       });
-      await base44.asServiceRole.entities.Agendamento.update(agendamento.id, {
+      await servico.entities.Agendamento.update(agendamento.id, {
         lembrete_enviado: true,
         lembrete_detalhe: `Lembrete enviado para ${agendamento.paciente_email}`,
       });
       enviados += 1;
     } catch (error) {
-      const detalhe =
-        error instanceof Error ? error.message : "Falha no envio do lembrete";
+      const detalhe = String(error?.message ?? "Falha no envio do lembrete").slice(0, 300);
       falhas += 1;
-      await base44.asServiceRole.entities.Agendamento.update(agendamento.id, {
-        lembrete_detalhe: detalhe.slice(0, 300),
+      await servico.entities.Agendamento.update(agendamento.id, {
+        lembrete_detalhe: detalhe,
       });
     }
   }
 
-  return Response.json({ data, total: pendentes.length, enviados, semEmail, falhas });
-});
+  return { data, total: pendentes.length, enviados, semEmail, falhas };
+}

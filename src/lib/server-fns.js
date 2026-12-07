@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { enviarLembretesDeAmanha } from "@/lib/lembretes.server";
 
 const DESTINATARIOS = ["oeiras@apaepi.org", "silvioalbertoalves@gmail.com"];
 
@@ -599,4 +600,17 @@ export const atualizarPerfil = createServerFn({ method: "POST" })
 
     await servico.entities.User.update(context.user.id, data);
     return { ok: true };
+  });
+
+/**
+ * Envia agora os lembretes das consultas de amanhã (botão da Central de
+ * Regulação). A mesma rotina roda sozinha de madrugada pela rota /api/lembretes.
+ */
+export const enviarLembretesAgora = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    if (context.user.role !== "admin") {
+      throw Object.assign(new Error("Sem permissão para enviar lembretes."), { status: 403 });
+    }
+    return enviarLembretesDeAmanha(context.getBase44().asServiceRole);
   });
