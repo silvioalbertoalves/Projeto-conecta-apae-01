@@ -233,6 +233,45 @@ export const definirPerfil = createServerFn({ method: "POST" })
   });
 
 /**
+ * Cria o cadastro profissional do próprio usuário. O status é decidido aqui,
+ * no servidor: pendente para quem depende da análise da direção e aprovado
+ * apenas para administradores. O navegador não escolhe o status.
+ */
+export const solicitarCadastroProfissional = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      especialidade: z.string().max(120).optional(),
+      registro: z.string().max(60).optional(),
+    })
+  )
+  .handler(async ({ data, context }) => {
+    const servico = context.getBase44().asServiceRole;
+    const resposta = await servico.entities.Profissional.filter({ user_id: context.user.id });
+    const existentes = Array.isArray(resposta) ? resposta : resposta?.items ?? [];
+
+    if (existentes.length) {
+      return { status: existentes[0].status ?? "pendente" };
+    }
+
+    const ehAdmin = context.user.role === "admin";
+    const cadastro = await servico.entities.Profissional.create({
+      user_id: context.user.id,
+      nome: context.user.full_name || context.user.email,
+      email: context.user.email,
+      especialidade: data.especialidade ?? "",
+      registro: data.registro ?? "",
+      ativo: true,
+      status: ehAdmin ? "aprovado" : "pendente",
+      ...(ehAdmin
+        ? { aprovado_por: context.user.email, aprovado_em: new Date().toISOString() }
+        : {}),
+    });
+
+    return { status: cadastro.status };
+  });
+
+/**
  * Registra na trilha de auditoria que o usuário abriu ou imprimiu um documento.
  * O nome, o e-mail e o horário vêm da sessão e do servidor, nunca do navegador.
  */
@@ -444,7 +483,7 @@ export const registrarAuditoria = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(
     z.object({
-      acao: z.enum(["visualizar", "criar", "editar", "excluir"]),
+      acao: z.enum(["visualizar", "criar", "editar"]),
       entidade: z.enum(ENTIDADES_AUDITADAS),
       registro_id: z.string().min(1).max(64),
     })
@@ -452,14 +491,13 @@ export const registrarAuditoria = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const cliente = context.getBase44();
 
-    // Numa exclusão o registro já não existe para conferir o acesso.
-    if (data.acao !== "excluir") {
-      try {
-        await cliente.entities[data.entidade].get(data.registro_id);
-      } catch (error) {
-        if (error?.status === 404) return { registrado: false };
-        throw error;
-      }
+    // O registro precisa existir e estar acessível a quem chama: sem isso,
+    // qualquer pessoa encheria a trilha com eventos de registros alheios.
+    try {
+      await cliente.entities[data.entidade].get(data.registro_id);
+    } catch (error) {
+      if (error?.status === 404) return { registrado: false };
+      throw error;
     }
 
     await gravarAuditoria(cliente.asServiceRole, context.user, {
@@ -469,6 +507,40 @@ export const registrarAuditoria = createServerFn({ method: "POST" })
     });
 
     return { registrado: true };
+  });
+
+/**
+ * Exclui uma medicação. O servidor confere o registro e o acesso antes de
+ * apagar e grava a exclusão na trilha de auditoria, que o navegador não
+ * consegue forjar.
+ */
+export const excluirMedicamento = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => {
+    const servico = context.getBase44().asServiceRole;
+    const medicamento = await servico.entities.Medicamento.get(data.id);
+
+    if (!medicamento) {
+      throw Object.assign(new Error("Medicação não encontrada"), { status: 404 });
+    }
+    const autorizado =
+      medicamento.paciente_id === context.user.id ||
+      medicamento.created_by_id === context.user.id ||
+      context.user.role === "admin";
+    if (!autorizado) {
+      throw Object.assign(new Error("Sem permissão para excluir esta medicação"), { status: 403 });
+    }
+
+    await servico.entities.Medicamento.delete(data.id);
+    await gravarAuditoria(servico, context.user, {
+      acao: "excluir",
+      entidade: "Medicamento",
+      registro_id: data.id,
+      detalhe: `Exclusão da medicação ${medicamento.nome ?? ""}`.trim(),
+    });
+
+    return { excluido: true };
   });
 
 /**

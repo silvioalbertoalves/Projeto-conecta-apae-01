@@ -3,8 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { User, LogOut, Loader2, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { base44 } from "@/api/base44Client";
-import { definirPerfil, excluirConta, atualizarPerfil } from "@/lib/server-fns";
+import {
+  definirPerfil,
+  excluirConta,
+  atualizarPerfil,
+  solicitarCadastroProfissional,
+} from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
 import useSair from "@/hooks/useSair";
 import AppShell from "@/components/layout/AppShell";
@@ -48,6 +52,7 @@ function PerfilPage() {
   const salvarPerfil = useServerFn(definirPerfil);
   const apagarConta = useServerFn(excluirConta);
   const salvarDados = useServerFn(atualizarPerfil);
+  const criarCadastro = useServerFn(solicitarCadastroProfissional);
 
   useEffect(() => {
     setForm({
@@ -67,23 +72,13 @@ function PerfilPage() {
     if (novo === role) return;
     try {
       if (novo === "profissional") {
-        const existentes = await base44.entities.Profissional.filter({ user_id: user.id });
-        if (!existentes.length) {
-          const ehDono = user.role === "admin";
-          await base44.entities.Profissional.create({
-            user_id: user.id,
-            nome: user.full_name || user.email,
+        // O cadastro e o status de aprovação são decididos no servidor.
+        await criarCadastro({
+          data: {
             especialidade: user.especialidade ?? "",
             registro: user.registro_profissional ?? "",
-            email: user.email,
-            ativo: true,
-            // O dono do app não fica preso na fila de aprovação da própria conta.
-            status: ehDono ? "aprovado" : "pendente",
-            ...(ehDono
-              ? { aprovado_por: user.email, aprovado_em: new Date().toISOString() }
-              : {}),
-          });
-        }
+          },
+        });
       }
       await salvarPerfil({ data: { tipo: novo } });
       await refresh();

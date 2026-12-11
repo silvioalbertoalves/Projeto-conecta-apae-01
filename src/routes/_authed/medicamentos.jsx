@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pill, Plus, Pencil, Trash2, Clock } from "lucide-react";
-import { base44 } from "@/api/base44Client";
-import { auditar } from "@/lib/auditoria";
+import { useServerFn } from "@tanstack/react-start";
+import { excluirMedicamento } from "@/lib/server-fns";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -36,14 +36,15 @@ function MedicamentosPage() {
   const queryClient = useQueryClient();
   const [dialogo, setDialogo] = useState(false);
   const [emEdicao, setEmEdicao] = useState(null);
+  const excluirNoServidor = useServerFn(excluirMedicamento);
 
   const { data: medicamentos = [], isLoading } = useQuery(medicamentosQuery);
 
   const excluirMedicacao = useMutation({
     mutationFn: async (id) => {
-      const removido = await base44.entities.Medicamento.delete(id);
-      auditar("excluir", "Medicamento", id);
-      return removido;
+      // A exclusão e o registro na auditoria rodam no servidor, que confere o acesso.
+      await excluirNoServidor({ data: { id } });
+      return id;
     },
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ["medicamentos"] });

@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { HeartPulse, Stethoscope, ArrowRight, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { definirPerfil } from "@/lib/server-fns";
+import { definirPerfil, solicitarCadastroProfissional } from "@/lib/server-fns";
 import { cn } from "@/lib/utils";
 import { Image } from "@/components/ui/image";
 import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
@@ -20,6 +20,7 @@ export default function OnboardingForm() {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const salvarPerfil = useServerFn(definirPerfil);
+  const criarCadastro = useServerFn(solicitarCadastroProfissional);
 
   const salvar = async (event) => {
     event.preventDefault();
@@ -31,18 +32,8 @@ export default function OnboardingForm() {
     setSalvando(true);
     try {
       if (tipo === "profissional") {
-        const existentes = await base44.entities.Profissional.filter({ user_id: user.id });
-        if (!existentes.length) {
-          await base44.entities.Profissional.create({
-            user_id: user.id,
-            nome: user.full_name || user.email,
-            especialidade,
-            registro,
-            email: user.email,
-            ativo: true,
-            status: "pendente",
-          });
-        }
+        // O servidor cria o cadastro sempre como pendente, sem o navegador escolher.
+        await criarCadastro({ data: { especialidade, registro } });
         await base44.auth.updateMe({ telefone, especialidade, registro_profissional: registro });
         // O perfil profissional só é liberado depois da aprovação da direção.
         await refresh();
