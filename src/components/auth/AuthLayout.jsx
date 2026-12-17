@@ -8,10 +8,11 @@ import LogoApae from "@/components/layout/LogoApae";
 export function AuthLayout({ title, subtitle, footer, children }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <div className="flex h-1 w-full shrink-0" aria-hidden="true">
-        <span className="h-full w-3/5 bg-apae-blue" />
+      <div className="flex h-1.5 w-full shrink-0" aria-hidden="true">
+        <span className="h-full w-2/5 bg-apae-blue" />
         <span className="h-full w-1/5 bg-apae-green" />
         <span className="h-full w-1/5 bg-apae-yellow" />
+        <span className="h-full w-1/5 bg-apae-orange" />
       </div>
       <div className="flex flex-1 items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">

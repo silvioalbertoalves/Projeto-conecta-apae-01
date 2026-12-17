@@ -86,42 +86,7 @@
   }
 }
 
-/* Reserva para quando o JavaScript ainda não marcou o tema: segue o sistema. */
-@media (prefers-color-scheme: dark) {
-  html:not(.light) {
-    color-scheme: dark;
-    --background: 212 55% 9%;
-    --foreground: 210 40% 97%;
-    --card: 212 45% 13%;
-    --card-foreground: 210 40% 97%;
-    --popover: 212 45% 13%;
-    --popover-foreground: 210 40% 97%;
-    --primary: 211 90% 45%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 212 40% 18%;
-    --secondary-foreground: 210 60% 92%;
-    --muted: 212 35% 17%;
-    --muted-foreground: 212 22% 72%;
-    --accent: 212 40% 20%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 65% 52%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 212 35% 23%;
-    --input: 212 35% 25%;
-    --ring: 49 100% 55%;
-    --apae-blue: 211 90% 55%;
-    --apae-yellow: 49 100% 55%;
-    --apae-green: 105 50% 55%;
-    --apae-orange: 40 100% 58%;
-    --apae-navy: 210 40% 97%;
-    --apae-light: 211 90% 72%;
-    --chart-1: 211 90% 55%;
-    --chart-2: 49 100% 55%;
-    --chart-3: 105 50% 55%;
-    --chart-4: 40 100% 58%;
-    --chart-5: 212 70% 72%;
-  }
-}
+/* O sistema usa sempre o tema claro: o tema escuro do aparelho não altera as cores da APAE. */
 
 @layer base {
   * {

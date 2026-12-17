@@ -37,18 +37,20 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
+// O sistema usa sempre o tema claro, na identidade visual da APAE.
 function RootComponent() {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="system"
-      enableSystem
+      defaultTheme="light"
+      forcedTheme="light"
+      enableSystem={false}
       enableColorScheme
       disableTransitionOnChange
     >
       <AuthProvider>
         <Outlet />
-        <Toaster />
+        <Toaster theme="light" />
       </AuthProvider>
     </ThemeProvider>
   );
