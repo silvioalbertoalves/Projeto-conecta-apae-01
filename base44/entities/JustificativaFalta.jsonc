@@ -119,6 +119,9 @@
         },
         {
           "data.profissional_id": "{{user.id}}"
+        },
+        {
+          "data.status": "pendente"
         }
       ]
     },
