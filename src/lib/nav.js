@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   ScrollText,
   BarChart3,
+  FileCheck2,
 } from "lucide-react";
 
 export const PATIENT_NAV = [
@@ -33,6 +34,7 @@ export const PROFESSIONAL_NAV = [
   { to: "/documentos", label: "Solicitações", icon: FileText },
   { to: "/escala", label: "Escalas e horas", icon: Clock },
   { to: "/faltas", label: "Justificar faltas", icon: AlertTriangle },
+  { to: "/ouvidoria", label: "Ouvidoria", icon: MessagesSquare },
   { to: "/avisos", label: "Avisos internos", icon: Megaphone },
   { to: "/calendario", label: "Calendário", icon: CalendarHeart },
   { to: "/perfil", label: "Meu perfil", icon: User },
@@ -44,6 +46,7 @@ export function navFor(role, isAdmin = false) {
   return [
     base[0],
     { to: "/gestao", label: "Painel de gestão", icon: ShieldCheck },
+    { to: "/documentos-emitidos", label: "Documentos emitidos", icon: FileCheck2 },
     { to: "/relatorios", label: "Relatórios", icon: BarChart3 },
     { to: "/central", label: "Central de Regulação", icon: Building2 },
     { to: "/aprovacoes", label: "Aprovações", icon: UserCheck },
