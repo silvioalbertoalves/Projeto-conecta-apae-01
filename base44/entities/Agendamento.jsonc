@@ -127,34 +127,9 @@
       }
     },
     "update": {
-      "$and": [
-        {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "user"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            }
-          ]
-        },
-        {
-          "$or": [
-            {
-              "data.profissional_id": "{{user.id}}"
-            },
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            }
-          ]
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "user_condition": {

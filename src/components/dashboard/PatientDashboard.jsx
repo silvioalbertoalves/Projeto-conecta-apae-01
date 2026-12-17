@@ -72,6 +72,7 @@ export default function PatientDashboard({ user }) {
       </section>
 
       <div className="grid gap-5 xl:grid-cols-[1.1fr_1fr]">
+        {user?.role === "admin" && (
         <section className="rounded-2xl border border-border bg-card p-5 card-shadow">
           <header className="flex items-start gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-secondary text-primary">
@@ -124,6 +125,7 @@ export default function PatientDashboard({ user }) {
             </button>
           </div>
         </section>
+        )}
 
         <div className="space-y-5">
           <MedicationWidget medications={medicacoes} />

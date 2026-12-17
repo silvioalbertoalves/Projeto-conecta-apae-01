@@ -146,10 +146,11 @@ export const assinarDocumento = createServerFn({ method: "POST" })
     if (!documento) {
       throw Object.assign(new Error("Documento não encontrado"), { status: 404 });
     }
-    const autorizado =
-      documento.profissional_id === context.user.id || context.user.role === "admin";
-    if (!autorizado) {
-      throw Object.assign(new Error("Sem permissão para assinar"), { status: 403 });
+    // Só a direção redige e assina documentos.
+    if (context.user.role !== "admin") {
+      throw Object.assign(new Error("Somente a direção pode assinar documentos."), {
+        status: 403,
+      });
     }
     if (documento.status === "assinado") {
       throw Object.assign(new Error("Documento já assinado"), { status: 409 });
@@ -524,12 +525,11 @@ export const excluirMedicamento = createServerFn({ method: "POST" })
     if (!medicamento) {
       throw Object.assign(new Error("Medicação não encontrada"), { status: 404 });
     }
-    const autorizado =
-      medicamento.paciente_id === context.user.id ||
-      medicamento.created_by_id === context.user.id ||
-      context.user.role === "admin";
-    if (!autorizado) {
-      throw Object.assign(new Error("Sem permissão para excluir esta medicação"), { status: 403 });
+    // Só a direção exclui medicações.
+    if (context.user.role !== "admin") {
+      throw Object.assign(new Error("Somente a direção pode excluir medicações."), {
+        status: 403,
+      });
     }
 
     await servico.entities.Medicamento.delete(data.id);
@@ -557,10 +557,11 @@ export const notificarFalta = createServerFn({ method: "POST" })
     if (!falta) {
       throw Object.assign(new Error("Justificativa não encontrada"), { status: 404 });
     }
-    const autorizado =
-      falta.profissional_id === context.user.id || context.user.role === "admin";
-    if (!autorizado) {
-      throw Object.assign(new Error("Sem permissão"), { status: 403 });
+    // Só a direção avisa os pacientes sobre a falta.
+    if (context.user.role !== "admin") {
+      throw Object.assign(new Error("Somente a direção pode avisar os pacientes."), {
+        status: 403,
+      });
     }
     // Já avisado uma vez: não repete os e-mails.
     if (falta.aviso_enviado) {

@@ -8,7 +8,8 @@ export default function AppointmentCard({ agendamento, role, onComplete, onCance
       ? { rotulo: "Paciente", nome: agendamento.paciente_nome }
       : { rotulo: "Profissional", nome: agendamento.profissional_nome };
 
-  const podeConcluir = role === "profissional" && agendamento.status === "confirmado";
+  const podeConcluir =
+    role === "profissional" && agendamento.status === "confirmado" && Boolean(onComplete);
   const podeCancelar = role === "admin" && ["solicitado", "confirmado"].includes(agendamento.status);
 
   return (

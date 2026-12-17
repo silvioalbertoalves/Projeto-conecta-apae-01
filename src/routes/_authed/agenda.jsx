@@ -92,8 +92,15 @@ function AgendaPage() {
                 key={item.id}
                 agendamento={item}
                 role={role}
-                onComplete={(registro) =>
-                  atualizar(registro.id, { status: "realizado" }, "Consulta marcada como realizada.")
+                onComplete={
+                  user.role === "admin"
+                    ? (registro) =>
+                        atualizar(
+                          registro.id,
+                          { status: "realizado" },
+                          "Consulta marcada como realizada."
+                        )
+                    : undefined
                 }
               />
             ))

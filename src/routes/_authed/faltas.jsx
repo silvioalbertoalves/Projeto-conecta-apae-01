@@ -55,10 +55,12 @@ function FaltasPage() {
           title="Justificar faltas"
           description="Faltas antecipadas ou posteriores devem ser justificadas em até 5 dias, com atestado auditável."
           action={
-            <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Nova justificativa
-            </button>
+            user.role === "admin" && (
+              <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Nova justificativa
+              </button>
+            )
           }
         />
 

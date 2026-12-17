@@ -94,13 +94,15 @@ function EscalaPage() {
           description={
             ehGestor
               ? "Acompanhe os turnos da rede e localize o cronograma de qualquer profissional pela busca."
-              : "Registre seus turnos e acompanhe as horas do mês."
+              : "Acompanhe seus turnos e as horas do mês."
           }
           action={
-            <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Adicionar turno
-            </button>
+            ehGestor && (
+              <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Adicionar turno
+              </button>
+            )
           }
         />
 
@@ -161,7 +163,7 @@ function EscalaPage() {
                     {item.local ? ` · ${item.local}` : ""}
                   </p>
                 </div>
-                {item.status === "previsto" && (
+                {ehGestor && item.status === "previsto" && (
                   <div className="flex gap-2">
                     <button
                       type="button"

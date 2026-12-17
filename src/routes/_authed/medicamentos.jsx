@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_authed/medicamentos")({
 
 function MedicamentosPage() {
   const { user } = Route.useRouteContext();
+  const somenteLeitura = user.role !== "admin";
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const queryClient = useQueryClient();
   const [dialogo, setDialogo] = useState(false);
@@ -82,10 +83,12 @@ function MedicamentosPage() {
           title="Minhas medicações"
           description="Cadastre as medicações prescritas e os horários de cada dose."
           action={
-            <button type="button" onClick={abrirNovo} className={BOTAO_PRIMARIO}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Cadastrar medicação
-            </button>
+            !somenteLeitura && (
+              <button type="button" onClick={abrirNovo} className={BOTAO_PRIMARIO}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Cadastrar medicação
+              </button>
+            )
           }
         />
 
@@ -97,9 +100,11 @@ function MedicamentosPage() {
             title="Nenhuma medicação cadastrada"
             description="Adicione as medicações e os horários prescritos pelo seu profissional."
             action={
-              <button type="button" onClick={abrirNovo} className={BOTAO_PRIMARIO}>
-                Cadastrar medicação
-              </button>
+              !somenteLeitura && (
+                <button type="button" onClick={abrirNovo} className={BOTAO_PRIMARIO}>
+                  Cadastrar medicação
+                </button>
+              )
             }
           />
         ) : (

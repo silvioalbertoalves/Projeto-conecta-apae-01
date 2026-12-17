@@ -65,7 +65,7 @@ function AvisosPage() {
               : "Informações sobre ausências de profissionais e o funcionamento da unidade."
           }
           action={
-            (role === "profissional" || user.role === "admin") && (
+            user.role === "admin" && (
               <button type="button" onClick={() => setDialogo(true)} className={BOTAO_PRIMARIO}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Publicar aviso
@@ -116,7 +116,7 @@ function AvisosPage() {
                         {item.criado_por_nome ? ` · ${item.criado_por_nome}` : ""}
                       </p>
                     </div>
-                    {!inativo && (item.created_by_id === user.id || user.role === "admin") && (
+                    {!inativo && user.role === "admin" && (
                       <button
                         type="button"
                         onClick={() => encerrar(item.id)}

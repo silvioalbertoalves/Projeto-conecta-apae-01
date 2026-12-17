@@ -66,6 +66,7 @@ export default function ProfessionalDashboard({ user }) {
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-primary-foreground/80">
           Sua escala, as solicitações de documentos e os avisos internos em um só painel.
         </p>
+        {user?.role === "admin" && (
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
@@ -84,6 +85,7 @@ export default function ProfessionalDashboard({ user }) {
             Justificar falta
           </button>
         </div>
+        )}
       </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
