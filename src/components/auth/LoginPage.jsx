@@ -1,5 +1,9 @@
 import { Lock, LogIn, Mail } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { authQuery } from "@/lib/AuthContext";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
@@ -13,6 +17,8 @@ import { safeReturnTo } from "@/lib/authReturnTo";
 // goes after signing in — the login gate and the MCP consent page send people here with it.
 export function LoginPage() {
   const returnTo = safeReturnTo();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -29,8 +35,16 @@ export function LoginPage() {
         setMfaChallenge(result);
         return;
       }
-      // A hard redirect: the app re-initializes with the new session.
-      window.location.href = returnTo;
+      if (!result.access_token) {
+        throw new Error("Não foi possível iniciar a sessão. Tente novamente.");
+      }
+      // Confirma a sessão antes de sair da tela: sem isso, uma sessão não
+      // reconhecida devolvia a pessoa ao login sem nenhuma explicação.
+      const user = await base44.auth.me();
+      queryClient.setQueryData(authQuery.queryKey, { user, error: null });
+      // Navegação interna, sem recarregar a página: a sessão recém-aberta segue
+      // valendo mesmo quando o navegador não guarda o token entre recargas.
+      navigate({ href: returnTo });
     } catch (err) {
       setError(err.message || "E-mail ou senha inválidos");
       setBusy(false);
