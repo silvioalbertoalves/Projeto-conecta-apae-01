@@ -273,6 +273,22 @@ export const solicitarCadastroProfissional = createServerFn({ method: "POST" })
   });
 
 /**
+ * Situação do cadastro profissional da conta aberta. Serve para liberar, aos
+ * profissionais aprovados, o bloqueio opcional por PIN e biometria no perfil,
+ * mesmo quando a conta ainda está com o perfil de acesso de paciente.
+ */
+export const meuCadastroProfissional = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const resposta = await context
+      .getBase44()
+      .asServiceRole.entities.Profissional.filter({ user_id: context.user.id });
+    const lista = Array.isArray(resposta) ? resposta : resposta?.items ?? [];
+    const cadastro = lista[0];
+    return { status: cadastro ? cadastro.status ?? "aprovado" : null };
+  });
+
+/**
  * Registra na trilha de auditoria que o usuário abriu ou imprimiu um documento.
  * O nome, o e-mail e o horário vêm da sessão e do servidor, nunca do navegador.
  */

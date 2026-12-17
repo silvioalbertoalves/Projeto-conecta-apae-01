@@ -8,6 +8,7 @@ import {
   excluirConta,
   atualizarPerfil,
   solicitarCadastroProfissional,
+  meuCadastroProfissional,
 } from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
 import useSair from "@/hooks/useSair";
@@ -54,6 +55,8 @@ function PerfilPage() {
   const apagarConta = useServerFn(excluirConta);
   const salvarDados = useServerFn(atualizarPerfil);
   const criarCadastro = useServerFn(solicitarCadastroProfissional);
+  const consultarCadastro = useServerFn(meuCadastroProfissional);
+  const [cadastroStatus, setCadastroStatus] = useState(null);
 
   useEffect(() => {
     setForm({
@@ -66,6 +69,14 @@ function PerfilPage() {
       registro_profissional: user.registro_profissional ?? "",
     });
   }, [user]);
+
+  // Profissionais aprovados podem ativar o bloqueio por PIN/biometria se quiserem,
+  // mesmo antes de trocar o perfil de acesso para profissional.
+  useEffect(() => {
+    consultarCadastro()
+      .then((resultado) => setCadastroStatus(resultado?.status ?? null))
+      .catch(() => setCadastroStatus(null));
+  }, [consultarCadastro]);
 
   const atualizar = (campo) => (event) => setForm((atual) => ({ ...atual, [campo]: event.target.value }));
 
@@ -220,9 +231,9 @@ function PerfilPage() {
           </div>
         </form>
 
-        {(role === "profissional" || user.role === "admin") && (
-          <BloqueioAparelho user={user} />
-        )}
+        {(role === "profissional" ||
+          user.role === "admin" ||
+          cadastroStatus === "aprovado") && <BloqueioAparelho user={user} />}
 
         <section className="rounded-2xl border border-destructive/30 bg-card p-5 card-shadow">
           <p className="font-heading text-base font-bold text-foreground">Excluir minha conta</p>

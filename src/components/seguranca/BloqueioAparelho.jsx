@@ -142,7 +142,8 @@ export default function BloqueioAparelho({ user }) {
           <p className="font-heading text-base font-bold text-foreground">Bloqueio do aparelho</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Ao abrir o app neste aparelho, será pedido o seu PIN ou a biometria do próprio
-            aparelho. Depois de 10 minutos sem uso ele trava sozinho.
+            aparelho. Depois de 10 minutos sem uso ele trava sozinho. É opcional: quem não
+            ativar continua entrando com e-mail e senha.
           </p>
           <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {configurado ? "Ativo neste aparelho" : "Desativado"}
