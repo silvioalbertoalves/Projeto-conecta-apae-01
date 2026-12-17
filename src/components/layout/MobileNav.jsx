@@ -7,13 +7,20 @@ import { cn } from "@/lib/utils";
 // Última rota visitada em cada aba, para voltar ao mesmo ponto ao trocar de aba.
 const ULTIMA_ROTA = new Map();
 
-export default function MobileNav({ nav }) {
+// Largura da barra conforme a quantidade de atalhos em destaque.
+const COLUNAS = { 4: "grid-cols-4", 5: "grid-cols-5" };
+
+export default function MobileNav({ nav, quick = [] }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const primary = nav.slice(0, 4);
-  const rest = nav.slice(4);
-  const restActive = rest.some((item) => pathname.startsWith(item.to));
+  const atalhos = quick.length > 0;
+  const primary = atalhos ? quick : nav.slice(0, 4);
+  const rest = atalhos
+    ? nav.filter((item) => !quick.some((atalho) => atalho.to === item.to))
+    : nav.slice(4);
+  const restActive = rest.some((item) => item.to !== "/" && pathname.startsWith(item.to));
+  const colunas = COLUNAS[primary.length + 1] ?? "grid-cols-5";
 
   useEffect(() => {
     const aba = nav.find((item) => item.to !== "/" && pathname.startsWith(item.to));
@@ -24,8 +31,8 @@ export default function MobileNav({ nav }) {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-safe-nav backdrop-blur lg:hidden no-print">
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {primary.map(({ to, label, icon: Icon }) => {
+      <ul className={cn("mx-auto grid max-w-lg", colunas)}>
+        {primary.map(({ to, label, short, icon: Icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           const lembrada = rotaLembrada(to);
           return (
@@ -39,8 +46,9 @@ export default function MobileNav({ nav }) {
                   navigate({ href: lembrada });
                 }}
                 className={cn(
-                  "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium",
-                  active ? "text-primary" : "text-muted-foreground"
+                  "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2",
+                  active ? "text-primary" : "text-muted-foreground",
+                  atalhos ? "text-[10px] font-semibold" : "text-[11px] font-medium"
                 )}
               >
                 {active && (
@@ -49,8 +57,19 @@ export default function MobileNav({ nav }) {
                     aria-hidden="true"
                   />
                 )}
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <span className="truncate">{label.split(" ")[0]}</span>
+                {atalhos ? (
+                  <span
+                    className={cn(
+                      "grid h-7 w-7 place-items-center rounded-lg transition-colors",
+                      active ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"
+                    )}
+                  >
+                    <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
+                  </span>
+                ) : (
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                )}
+                <span className="truncate">{short ?? label.split(" ")[0]}</span>
               </Link>
             </li>
           );
@@ -61,7 +80,7 @@ export default function MobileNav({ nav }) {
               <button
                 type="button"
                 className={cn(
-                  "flex min-h-[58px] w-full flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium",
+                  "flex min-h-[58px] w-full flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium",
                   restActive ? "text-primary" : "text-muted-foreground"
                 )}
               >

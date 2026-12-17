@@ -10,7 +10,7 @@ import LogoApae from "./LogoApae";
 import PoweredBy from "./PoweredBy";
 import { useAuth } from "@/lib/AuthContext";
 import useSair from "@/hooks/useSair";
-import { navFor, ROLE_LABEL } from "@/lib/nav";
+import { navFor, quickNavFor, ROLE_LABEL } from "@/lib/nav";
 import PullToRefresh from "./PullToRefresh";
 import RoleSwitch from "./RoleSwitch";
 import SideRail from "./SideRail";
@@ -39,6 +39,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
   const [trocando, setTrocando] = useState(false);
   const ehDono = authUser?.role === "admin";
   const nav = navFor(role, ehDono);
+  const quick = quickNavFor(role);
   const nome = user?.full_name || user?.email || "Paciente";
   const roleLabel = ROLE_LABEL[role] ?? "Paciente";
   // Bloqueio do aparelho (PIN ou biometria) configurado pelo próprio usuário.
@@ -123,7 +124,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
       </header>
 
       <div className="mx-auto flex max-w-[1400px] gap-6 pb-28 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 sm:px-6 lg:pb-12 lg:pt-6">
-        <SideRail nav={nav} extra={railExtra} />
+        <SideRail nav={nav} extra={railExtra} quick={quick} />
         <PullToRefresh className="min-w-0 flex-1">
           <motion.main
             key={pathname}
@@ -138,7 +139,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
         </PullToRefresh>
       </div>
 
-      <MobileNav nav={nav} />
+      <MobileNav nav={nav} quick={quick} />
     </div>
   );
 }
