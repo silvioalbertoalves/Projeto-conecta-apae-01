@@ -24,8 +24,11 @@
     --input: 212 30% 88%;
     --ring: 211 99% 40%;
     /* Cores oficiais da marca Apae: azul #014A99, amarelo #FFCD00, azul escuro #124071 */
+    /* Paleta oficial APAE: azul #014A99, amarelo #FFD200, verde #4FA83D, laranja #F2A200 */
     --apae-blue: 211 99% 30%;
-    --apae-yellow: 48 100% 50%;
+    --apae-yellow: 49 100% 50%;
+    --apae-green: 105 45% 45%;
+    --apae-orange: 40 100% 47%;
     --apae-navy: 212 58% 26%;
     --apae-light: 213 100% 79%;
     --radius: 0.75rem;
@@ -34,9 +37,9 @@
     --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --chart-1: 211 99% 30%;
-    --chart-2: 48 100% 50%;
-    --chart-3: 173 58% 39%;
-    --chart-4: 337 100% 63%;
+    --chart-2: 49 100% 50%;
+    --chart-3: 105 45% 45%;
+    --chart-4: 40 100% 47%;
     --chart-5: 212 58% 26%;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 212 55% 15%;
@@ -69,7 +72,9 @@
     --input: 214 28% 22%;
     --ring: 213 100% 70%;
     --apae-blue: 213 100% 79%;
-    --apae-yellow: 48 100% 55%;
+    --apae-yellow: 49 100% 55%;
+    --apae-green: 105 50% 58%;
+    --apae-orange: 40 100% 62%;
     --apae-navy: 210 40% 98%;
     --apae-light: 213 100% 79%;
   }
@@ -99,7 +104,9 @@
     --input: 214 28% 22%;
     --ring: 213 100% 70%;
     --apae-blue: 213 100% 79%;
-    --apae-yellow: 48 100% 55%;
+    --apae-yellow: 49 100% 55%;
+    --apae-green: 105 50% 58%;
+    --apae-orange: 40 100% 62%;
     --apae-navy: 210 40% 98%;
     --apae-light: 213 100% 79%;
   }

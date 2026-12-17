@@ -1,7 +1,6 @@
 import { formatarDataHora } from "@/lib/format";
 import { preencherModelo } from "@/lib/modelos";
-import { Image } from "@/components/ui/image";
-import { LOGO_APAE } from "@/lib/brand";
+import LogoApae from "@/components/layout/LogoApae";
 
 export default function DocumentSheet({ documento }) {
   const assinado = documento.status === "assinado";
@@ -24,12 +23,7 @@ export default function DocumentSheet({ documento }) {
   return (
     <article className="print-sheet mx-auto w-full max-w-[760px] rounded-2xl border border-border bg-card p-7 text-foreground card-shadow sm:p-12">
       <header className="flex items-center gap-4 border-b border-border pb-6">
-        <Image
-          src={LOGO_APAE}
-          alt="APAE Oeiras"
-          fittingType="fit"
-          className="h-16 w-16 shrink-0 object-contain"
-        />
+        <LogoApae className="h-16 w-16" />
         <div className="min-w-0 leading-tight">
           <p className="font-display text-[13px] font-extrabold uppercase leading-snug tracking-tight text-primary">
             Associação de Pais e Amigos dos Excepcionais – APAE

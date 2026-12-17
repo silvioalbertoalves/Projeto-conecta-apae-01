@@ -6,6 +6,7 @@ import {
   POLITICA_ATUALIZADA_EM,
   POLITICA_VERSAO,
 } from "@/lib/lgpd";
+import PoweredBy from "@/components/layout/PoweredBy";
 
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
@@ -118,6 +119,7 @@ function PrivacidadePage() {
           {INSTITUICAO} · Conecta Apae Oeiras · Versão {POLITICA_VERSAO}
         </footer>
       </div>
+      <PoweredBy />
     </div>
   );
 }

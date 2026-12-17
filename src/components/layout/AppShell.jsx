@@ -5,8 +5,9 @@ import { motion, useReducedMotion } from "framer-motion";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { definirPerfil } from "@/lib/server-fns";
-import { Image } from "@/components/ui/image";
-import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
+import LogoApae from "./LogoApae";
+import PoweredBy from "./PoweredBy";
 import { useAuth } from "@/lib/AuthContext";
 import useSair from "@/hooks/useSair";
 import { navFor, ROLE_LABEL } from "@/lib/nav";
@@ -63,17 +64,13 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 pt-safe backdrop-blur no-print">
         <div className="flex h-1 w-full" aria-hidden="true">
-          <span className="h-full w-3/4 bg-apae-blue" />
-          <span className="h-full w-1/4 bg-apae-yellow" />
+          <span className="h-full w-3/5 bg-apae-blue" />
+          <span className="h-full w-1/5 bg-apae-green" />
+          <span className="h-full w-1/5 bg-apae-yellow" />
         </div>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
-            <Image
-              src={LOGO_APAE}
-              alt={APP_NAME}
-              fittingType="fit"
-              className="h-9 w-9 shrink-0 object-contain"
-            />
+            <LogoApae className="h-10 w-10 rounded-lg" />
             <span className="flex min-w-0 flex-col leading-none">
               <span className="truncate font-display text-[15px] font-extrabold tracking-tight text-primary sm:text-[17px]">
                 {APP_NAME}
@@ -127,6 +124,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
           >
             {children}
           </motion.main>
+          <PoweredBy />
         </PullToRefresh>
       </div>
 

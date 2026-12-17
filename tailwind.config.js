@@ -46,6 +46,8 @@ export default {
   			apae: {
   				blue: 'hsl(var(--apae-blue))',
   				yellow: 'hsl(var(--apae-yellow))',
+    green: 'hsl(var(--apae-green))',
+    orange: 'hsl(var(--apae-orange))',
   				navy: 'hsl(var(--apae-navy))',
   				light: 'hsl(var(--apae-light))'
   			},

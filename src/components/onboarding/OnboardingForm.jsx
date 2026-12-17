@@ -5,8 +5,8 @@ import { HeartPulse, Stethoscope, ArrowRight, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { definirPerfil, solicitarCadastroProfissional } from "@/lib/server-fns";
 import { cn } from "@/lib/utils";
-import { Image } from "@/components/ui/image";
-import { APP_NAME, APP_TAGLINE, LOGO_APAE } from "@/lib/brand";
+import LogoApae from "@/components/layout/LogoApae";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 const CAMPOS =
   "min-h-[44px] w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
@@ -55,12 +55,7 @@ export default function OnboardingForm() {
     <div className="min-h-screen bg-background px-4 py-10">
       <div className="mx-auto w-full max-w-xl">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Image
-            src={LOGO_APAE}
-            alt={APP_NAME}
-            fittingType="fit"
-            className="h-10 w-10 shrink-0 object-contain"
-          />
+          <LogoApae className="h-10 w-10 rounded-lg" />
           <div className="min-w-0 leading-none">
             <p className="truncate font-display text-base font-extrabold tracking-tight text-primary sm:text-lg">
               {APP_NAME}

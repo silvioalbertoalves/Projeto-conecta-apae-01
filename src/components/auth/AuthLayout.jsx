@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { DPO_CONTATO, DPO_NOME } from "@/lib/lgpd";
+import PoweredBy from "@/components/layout/PoweredBy";
 
 // Full-screen card shared by the auth pages; it sets its own color tokens so it stays readable under any theme.
 export function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <div className="flex h-1 w-full shrink-0" aria-hidden="true">
-        <span className="h-full w-3/4 bg-apae-blue" />
-        <span className="h-full w-1/4 bg-apae-yellow" />
+        <span className="h-full w-3/5 bg-apae-blue" />
+        <span className="h-full w-1/5 bg-apae-green" />
+        <span className="h-full w-1/5 bg-apae-yellow" />
       </div>
       <div className="flex flex-1 items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
@@ -35,6 +37,7 @@ export function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
         </div>
       </div>
       </div>
+      <PoweredBy />
     </div>
   );
 }
