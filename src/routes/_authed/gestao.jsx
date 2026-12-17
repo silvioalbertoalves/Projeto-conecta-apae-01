@@ -15,6 +15,8 @@ import BuscaPacientes from "@/components/gestao/BuscaPacientes";
 import GraficosAtendimentos from "@/components/gestao/GraficosAtendimentos";
 import RelatorioMensalPdf from "@/components/gestao/RelatorioMensalPdf";
 import RelatoriosAutomaticos from "@/components/gestao/RelatoriosAutomaticos";
+import DocumentosEmitidos from "@/components/gestao/DocumentosEmitidos";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { itens } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/gestao")({
@@ -107,13 +109,20 @@ function GestaoPage() {
 
   return (
     <AppShell role={role} user={user}>
-      <div className="space-y-8">
+      <div className="space-y-6">
         <PageHeader
           eyebrow="Gestão"
           title="Painel de gestão"
           description="Atestados aguardando análise e avisos ativos de toda a rede APAE em um só lugar."
         />
 
+        <Tabs defaultValue="visao">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="visao">Visão geral</TabsTrigger>
+            <TabsTrigger value="documentos">Documentos</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="visao" className="mt-6 space-y-8">
         <BuscaPacientes />
 
         <ResumoGestao atestados={atestados.length} avisos={avisos.length} />
@@ -197,6 +206,12 @@ function GestaoPage() {
             </ul>
           )}
         </section>
+          </TabsContent>
+
+          <TabsContent value="documentos" className="mt-6">
+            <DocumentosEmitidos />
+          </TabsContent>
+        </Tabs>
       </div>
     </AppShell>
   );
