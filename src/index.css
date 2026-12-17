@@ -51,32 +51,38 @@
     --sidebar-ring: 211 99% 40%;
   }
 
+  /* Tema escuro na identidade da APAE: azul institucional, amarelo, verde e laranja. */
   .dark {
-    --background: 214 45% 8%;
-    --foreground: 210 40% 98%;
-    --card: 214 40% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 214 40% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 213 100% 79%;
-    --primary-foreground: 212 58% 16%;
-    --secondary: 214 30% 18%;
-    --secondary-foreground: 213 100% 85%;
-    --muted: 214 30% 18%;
-    --muted-foreground: 213 20% 68%;
-    --accent: 214 30% 18%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 45%;
+    --background: 212 55% 9%;
+    --foreground: 210 40% 97%;
+    --card: 212 45% 13%;
+    --card-foreground: 210 40% 97%;
+    --popover: 212 45% 13%;
+    --popover-foreground: 210 40% 97%;
+    --primary: 211 90% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 212 40% 18%;
+    --secondary-foreground: 210 60% 92%;
+    --muted: 212 35% 17%;
+    --muted-foreground: 212 22% 72%;
+    --accent: 212 40% 20%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 65% 52%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 28% 22%;
-    --input: 214 28% 22%;
-    --ring: 213 100% 70%;
-    --apae-blue: 213 100% 79%;
+    --border: 212 35% 23%;
+    --input: 212 35% 25%;
+    --ring: 49 100% 55%;
+    --apae-blue: 211 90% 55%;
     --apae-yellow: 49 100% 55%;
-    --apae-green: 105 50% 58%;
-    --apae-orange: 40 100% 62%;
-    --apae-navy: 210 40% 98%;
-    --apae-light: 213 100% 79%;
+    --apae-green: 105 50% 55%;
+    --apae-orange: 40 100% 58%;
+    --apae-navy: 210 40% 97%;
+    --apae-light: 211 90% 72%;
+    --chart-1: 211 90% 55%;
+    --chart-2: 49 100% 55%;
+    --chart-3: 105 50% 55%;
+    --chart-4: 40 100% 58%;
+    --chart-5: 212 70% 72%;
   }
 }
 
@@ -84,31 +90,36 @@
 @media (prefers-color-scheme: dark) {
   html:not(.light) {
     color-scheme: dark;
-    --background: 214 45% 8%;
-    --foreground: 210 40% 98%;
-    --card: 214 40% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 214 40% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 213 100% 79%;
-    --primary-foreground: 212 58% 16%;
-    --secondary: 214 30% 18%;
-    --secondary-foreground: 213 100% 85%;
-    --muted: 214 30% 18%;
-    --muted-foreground: 213 20% 68%;
-    --accent: 214 30% 18%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 45%;
+    --background: 212 55% 9%;
+    --foreground: 210 40% 97%;
+    --card: 212 45% 13%;
+    --card-foreground: 210 40% 97%;
+    --popover: 212 45% 13%;
+    --popover-foreground: 210 40% 97%;
+    --primary: 211 90% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 212 40% 18%;
+    --secondary-foreground: 210 60% 92%;
+    --muted: 212 35% 17%;
+    --muted-foreground: 212 22% 72%;
+    --accent: 212 40% 20%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 65% 52%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 28% 22%;
-    --input: 214 28% 22%;
-    --ring: 213 100% 70%;
-    --apae-blue: 213 100% 79%;
+    --border: 212 35% 23%;
+    --input: 212 35% 25%;
+    --ring: 49 100% 55%;
+    --apae-blue: 211 90% 55%;
     --apae-yellow: 49 100% 55%;
-    --apae-green: 105 50% 58%;
-    --apae-orange: 40 100% 62%;
-    --apae-navy: 210 40% 98%;
-    --apae-light: 213 100% 79%;
+    --apae-green: 105 50% 55%;
+    --apae-orange: 40 100% 58%;
+    --apae-navy: 210 40% 97%;
+    --apae-light: 211 90% 72%;
+    --chart-1: 211 90% 55%;
+    --chart-2: 49 100% 55%;
+    --chart-3: 105 50% 55%;
+    --chart-4: 40 100% 58%;
+    --chart-5: 212 70% 72%;
   }
 }
 
