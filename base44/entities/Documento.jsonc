@@ -52,16 +52,44 @@
         "green",
         "red"
       ],
-      "default": "solicitado"
+      "default": "solicitado",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "assinatura_nome": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "assinatura_data": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "assinatura_registro": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "solicitado_por": {
       "type": "string",
@@ -71,7 +99,14 @@
       ]
     },
     "motivo_recusa": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [
@@ -111,6 +146,9 @@
               }
             }
           ]
+        },
+        {
+          "data.status": "solicitado"
         }
       ]
     },
