@@ -25,6 +25,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { CAMPO, AREA, BOTAO_PRIMARIO, BOTAO_SECUNDARIO, ROTULO } from "@/lib/ui";
+import BloqueioAparelho from "@/components/seguranca/BloqueioAparelho";
 
 export const Route = createFileRoute("/_authed/perfil")({
   head: () => ({ meta: [{ title: "Meu perfil · Conecta Apae Oeiras" }] }),
@@ -218,6 +219,10 @@ function PerfilPage() {
             </button>
           </div>
         </form>
+
+        {(role === "profissional" || user.role === "admin") && (
+          <BloqueioAparelho user={user} />
+        )}
 
         <section className="rounded-2xl border border-destructive/30 bg-card p-5 card-shadow">
           <p className="font-heading text-base font-bold text-foreground">Excluir minha conta</p>

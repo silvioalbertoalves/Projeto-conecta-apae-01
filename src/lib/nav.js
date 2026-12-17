@@ -50,7 +50,7 @@ export function navFor(role, isAdmin = false) {
     { to: "/relatorios", label: "Relatórios", icon: BarChart3 },
     { to: "/central", label: "Central de Regulação", icon: Building2 },
     { to: "/aprovacoes", label: "Aprovações", icon: UserCheck },
-    { to: "/logs", label: "Auditoria", icon: ScrollText },
+    { to: "/auditoria", label: "Auditoria", icon: ScrollText },
     ...base.slice(1),
   ];
 }

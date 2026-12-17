@@ -15,6 +15,8 @@ import PullToRefresh from "./PullToRefresh";
 import RoleSwitch from "./RoleSwitch";
 import SideRail from "./SideRail";
 import MobileNav from "./MobileNav";
+import AppLock from "@/components/seguranca/AppLock";
+import useBloqueio from "@/hooks/useBloqueio";
 
 function initials(name) {
   if (!name) return "?";
@@ -39,6 +41,8 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
   const nav = navFor(role, ehDono);
   const nome = user?.full_name || user?.email || "Paciente";
   const roleLabel = ROLE_LABEL[role] ?? "Paciente";
+  // Bloqueio do aparelho (PIN ou biometria) configurado pelo próprio usuário.
+  const bloqueio = useBloqueio(authUser);
 
   // Dono/administrador alterna entre paciente e profissional sem depender de aprovação.
   const selecionarPerfil = async (novo) => {
@@ -62,6 +66,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
 
   return (
     <div className="min-h-screen bg-background">
+      {bloqueio.travado && <AppLock bloqueio={bloqueio} />}
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 pt-safe backdrop-blur no-print">
         <div className="flex h-1 w-full" aria-hidden="true">
           <span className="h-full w-3/5 bg-apae-blue" />
