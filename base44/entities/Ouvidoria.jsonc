@@ -61,14 +61,35 @@
       "default": "recebido"
     },
     "resposta": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "email_enviado": {
       "type": "boolean",
-      "default": false
+      "default": false,
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "email_detalhe": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [
@@ -91,6 +112,18 @@
               "user_condition": {
                 "role": "user"
               }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        },
+        {
+          "$or": [
+            {
+              "data.autor_id": "{{user.id}}"
             },
             {
               "user_condition": {

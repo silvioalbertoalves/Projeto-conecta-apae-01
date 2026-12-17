@@ -331,6 +331,15 @@ export const excluirConta = createServerFn({ method: "POST" })
     const servico = context.getBase44().asServiceRole;
     const id = context.user.id;
 
+    // Uma conta de gestão apagada por engano deixaria a instituição sem
+    // administrador. Só outro administrador ou a plataforma podem removê-la.
+    if (context.user.role === "admin") {
+      throw Object.assign(
+        new Error("Contas de gestão não podem ser excluídas pelo portal. Procure a plataforma."),
+        { status: 403 }
+      );
+    }
+
     await servico.entities.Agendamento.deleteMany({ paciente_id: id });
     await servico.entities.Agendamento.deleteMany({ profissional_id: id });
     await servico.entities.Documento.deleteMany({ paciente_id: id });
