@@ -101,7 +101,7 @@ export default function DocumentSheet({ documento }) {
       <footer className="mt-10 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
         <p>Avenida José Tapety, s/n, Centro, Oeiras – PI. · CNPJ 07.681.885.0001-80 · CNES: 7520999</p>
         <div className="mt-1 flex items-center justify-between gap-3 text-muted-foreground/80">
-          <span>Emissão exclusiva para impressão direta (Wi-Fi). Não é permitido baixar este arquivo.</span>
+          <span>Documento emitido eletronicamente em papel timbrado.</span>
           <span className="shrink-0 font-mono">#{String(documento.id ?? "").slice(0, 8)}</span>
         </div>
       </footer>

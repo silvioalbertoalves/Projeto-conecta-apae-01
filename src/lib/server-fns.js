@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { enviarLembretesDeAmanha } from "@/lib/lembretes.server";
+import { gerarRelatorioDoDia } from "@/lib/relatorios.server";
 
 const DESTINATARIOS = ["silvioalbertoalves@gmail.com"];
 
@@ -685,4 +686,19 @@ export const enviarLembretesAgora = createServerFn({ method: "POST" })
       throw Object.assign(new Error("Sem permissão para enviar lembretes."), { status: 403 });
     }
     return enviarLembretesDeAmanha(context.getBase44().asServiceRole);
+  });
+
+/**
+ * Gera na hora o fechamento do dia (botão do painel da direção). A mesma rotina
+ * roda sozinha ao fim de cada dia pela rota /api/relatorios.
+ */
+export const gerarRelatorioAgora = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    if (context.user.role !== "admin") {
+      throw Object.assign(new Error("Somente a direção gera os relatórios."), {
+        status: 403,
+      });
+    }
+    return gerarRelatorioDoDia(context.getBase44().asServiceRole);
   });

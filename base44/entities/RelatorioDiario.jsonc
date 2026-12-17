@@ -1,0 +1,79 @@
+{
+  "name": "RelatorioDiario",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Dia do fechamento"
+    },
+    "gerado_em": {
+      "type": "string",
+      "description": "Momento em que o relat\u00f3rio foi gerado"
+    },
+    "agendamentos": {
+      "type": "number",
+      "default": 0
+    },
+    "realizados": {
+      "type": "number",
+      "default": 0
+    },
+    "cancelados": {
+      "type": "number",
+      "default": 0
+    },
+    "faltas": {
+      "type": "number",
+      "default": 0
+    },
+    "documentos": {
+      "type": "number",
+      "default": 0
+    },
+    "ouvidorias": {
+      "type": "number",
+      "default": 0
+    },
+    "pacientes": {
+      "type": "number",
+      "default": 0
+    },
+    "medicacoes": {
+      "type": "number",
+      "default": 0
+    },
+    "profissionais": {
+      "type": "number",
+      "default": 0
+    },
+    "resumo": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

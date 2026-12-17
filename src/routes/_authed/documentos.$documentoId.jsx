@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Printer, PenLine, Loader2, Wifi } from "lucide-react";
+import { ArrowLeft, Download, Printer, PenLine, Loader2, Wifi } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { assinarDocumento, registrarAcessoDocumento } from "@/lib/server-fns";
+import { baixarElementoComoPdf } from "@/lib/pdf";
 import AppShell from "@/components/layout/AppShell";
 import DocumentSheet from "@/components/documentos/DocumentSheet";
 import HistoricoAcesso from "@/components/documentos/HistoricoAcesso";
@@ -24,6 +25,8 @@ function DocumentoPage() {
   const queryClient = useQueryClient();
   const [conteudo, setConteudo] = useState("");
   const [assinando, setAssinando] = useState(false);
+  const [gerandoPdf, setGerandoPdf] = useState(false);
+  const folhaRef = useRef(null);
 
   const { data: documento, isLoading } = useQuery({
     queryKey: ["documento", documentoId],
@@ -51,6 +54,28 @@ function DocumentoPage() {
       }).catch(() => {});
     }
     window.print();
+  };
+
+  // O profissional responsável (e a direção) exporta o documento assinado em PDF.
+  const baixarPdf = async () => {
+    if (!folhaRef.current) return;
+    setGerandoPdf(true);
+    try {
+      const nome = `${documento.tipo === "atestado" ? "atestado" : "declaracao"}-${
+        documento.paciente_nome || "paciente"
+      }.pdf`;
+      await baixarElementoComoPdf(folhaRef.current, nome);
+      if (documento?.id) {
+        registrarAcessoDocumento({
+          data: { documento_id: documento.id, acao: "imprimiu" },
+        }).catch(() => {});
+      }
+      toast.success("PDF gerado.");
+    } catch (error) {
+      toast.error(error?.message ?? "Não foi possível gerar o PDF.");
+    } finally {
+      setGerandoPdf(false);
+    }
   };
 
   const assinar = async () => {
@@ -99,6 +124,19 @@ function DocumentoPage() {
               <Printer className="h-4 w-4" aria-hidden="true" />
               Imprimir
             </button>
+            <button
+              type="button"
+              onClick={baixarPdf}
+              disabled={documento?.status !== "assinado" || gerandoPdf}
+              className={BOTAO_SECUNDARIO}
+            >
+              {gerandoPdf ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              Baixar PDF
+            </button>
           </div>
         </div>
 
@@ -116,8 +154,8 @@ function DocumentoPage() {
                 Impressão direta por Wi-Fi
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Este documento é emitido em papel timbrado e não disponibiliza download. A impressão
-                deve ser feita pela rede local da clínica.
+                Este documento é emitido em papel timbrado. O profissional responsável e a direção
+                podem imprimir pela rede local da clínica ou baixar o PDF assinado.
               </p>
             </div>
 
@@ -152,7 +190,9 @@ function DocumentoPage() {
               </section>
             )}
 
-            <DocumentSheet documento={documento} />
+            <div ref={folhaRef}>
+              <DocumentSheet documento={documento} />
+            </div>
             {user.role === "admin" && <HistoricoAcesso documentoId={documento.id} />}
           </>
         )}

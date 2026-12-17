@@ -1,0 +1,75 @@
+{
+  "description": "Toda segunda-feira \u00e0s 8h gera o resumo dos \u00faltimos sete dias e envia por e-mail para a dire\u00e7\u00e3o (silvioalbertoalves@gmail.com).",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "resumo_semanal_direcao",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "gerar_resumo": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/relatorios",
+            "method": "POST",
+            "body": {
+              "acao": "semanal"
+            }
+          },
+          "then": "enviar_email",
+          "x-base44": {
+            "title": "Gerar resumo da semana",
+            "description": "Totais dos \u00faltimos sete dias"
+          }
+        }
+      },
+      {
+        "enviar_email": {
+          "call": "send_email",
+          "with": {
+            "template_name": "ResumoSemanal",
+            "to": "silvioalbertoalves@gmail.com",
+            "category": "transactional",
+            "description": "Resumo semanal de atendimentos, faltas, documentos e ouvidoria para a dire\u00e7\u00e3o.",
+            "variables": {
+              "periodo": "${ .gerar_resumo.resumo.periodo }",
+              "agendamentos": "${ .gerar_resumo.resumo.agendamentos }",
+              "realizados": "${ .gerar_resumo.resumo.realizados }",
+              "cancelados": "${ .gerar_resumo.resumo.cancelados }",
+              "faltas": "${ .gerar_resumo.resumo.faltas }",
+              "documentos": "${ .gerar_resumo.resumo.documentos }",
+              "ouvidorias": "${ .gerar_resumo.resumo.ouvidorias }",
+              "pacientes": "${ .gerar_resumo.resumo.pacientes }",
+              "detalhe": "${ .gerar_resumo.resumo.detalhe }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Enviar resumo \u00e0 dire\u00e7\u00e3o",
+            "description": "E-mail semanal para silvioalbertoalves@gmail.com"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Resumo semanal da dire\u00e7\u00e3o",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * 1",
+      "one_time_date": null,
+      "timezone": "America/Sao_Paulo",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

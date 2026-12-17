@@ -14,6 +14,7 @@ import AvisoAtivo from "@/components/gestao/AvisoAtivo";
 import BuscaPacientes from "@/components/gestao/BuscaPacientes";
 import GraficosAtendimentos from "@/components/gestao/GraficosAtendimentos";
 import RelatorioMensalPdf from "@/components/gestao/RelatorioMensalPdf";
+import RelatoriosAutomaticos from "@/components/gestao/RelatoriosAutomaticos";
 import { itens } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/gestao")({
@@ -118,6 +119,8 @@ function GestaoPage() {
         <ResumoGestao atestados={atestados.length} avisos={avisos.length} />
 
         <GraficosAtendimentos ativo={ehGestor} />
+
+        <RelatoriosAutomaticos />
 
         <section className="space-y-3">
           <div>
