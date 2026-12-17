@@ -92,7 +92,11 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
               className="hidden md:flex"
               onSelect={ehDono ? selecionarPerfil : undefined}
             />
-            <div className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-1 sm:pr-3">
+            <Link
+              to="/perfil"
+              aria-label="Abrir meu perfil"
+              className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-1 transition-colors hover:bg-muted sm:pr-3"
+            >
               <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-xs font-bold text-primary">
                 {initials(nome)}
               </span>
@@ -104,7 +108,7 @@ export default function AppShell({ role = "paciente", user, railExtra, children 
                   {roleLabel}
                 </span>
               </span>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={() => sair()}
