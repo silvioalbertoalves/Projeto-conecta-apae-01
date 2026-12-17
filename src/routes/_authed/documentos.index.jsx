@@ -48,20 +48,18 @@ function DocumentosPage() {
           title={role === "profissional" ? "Solicitações de documentos" : "Meus documentos"}
           description={
             role === "profissional"
-              ? "Acompanhe os atestados e declarações emitidos pela direção."
-              : "Acompanhe e imprima os documentos assinados."
+              ? "Redija, assine e libere atestados e declarações em papel timbrado."
+              : "Solicite atestados e declarações e imprima os documentos assinados."
           }
           action={
-            user.role === "admin" && (
-              <button
-                type="button"
-                onClick={() => setDialogo(role === "profissional" ? "novo" : "solicitar")}
-                className={BOTAO_PRIMARIO}
-              >
-                <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-                {role === "profissional" ? "Novo documento" : "Solicitar documento"}
-              </button>
-            )
+            <button
+              type="button"
+              onClick={() => setDialogo(role === "profissional" ? "novo" : "solicitar")}
+              className={BOTAO_PRIMARIO}
+            >
+              <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+              {role === "profissional" ? "Novo documento" : "Solicitar documento"}
+            </button>
           }
         />
 

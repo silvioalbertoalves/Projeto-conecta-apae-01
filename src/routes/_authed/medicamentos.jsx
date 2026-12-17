@@ -116,6 +116,7 @@ function MedicamentosPage() {
                     <p className="font-heading text-base font-bold text-foreground">{item.nome}</p>
                     <p className="text-sm text-muted-foreground">{item.dose}</p>
                   </div>
+                  {!somenteLeitura && (
                   <div className="flex shrink-0 gap-1">
                     <button
                       type="button"
@@ -149,6 +150,7 @@ function MedicamentosPage() {
                       </AlertDialogContent>
                     </AlertDialog>
                   </div>
+                  )}
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">

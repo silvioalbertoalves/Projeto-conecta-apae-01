@@ -146,11 +146,10 @@ export const assinarDocumento = createServerFn({ method: "POST" })
     if (!documento) {
       throw Object.assign(new Error("Documento não encontrado"), { status: 404 });
     }
-    // Só a direção redige e assina documentos.
-    if (context.user.role !== "admin") {
-      throw Object.assign(new Error("Somente a direção pode assinar documentos."), {
-        status: 403,
-      });
+    const autorizado =
+      documento.profissional_id === context.user.id || context.user.role === "admin";
+    if (!autorizado) {
+      throw Object.assign(new Error("Sem permissão para assinar"), { status: 403 });
     }
     if (documento.status === "assinado") {
       throw Object.assign(new Error("Documento já assinado"), { status: 409 });
