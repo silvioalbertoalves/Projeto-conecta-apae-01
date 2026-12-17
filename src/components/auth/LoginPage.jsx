@@ -70,10 +70,8 @@ export function LoginPage() {
         </SubmitButton>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Ainda não tem conta?{" "}
-        <AuthLink to="/register" returnTo={returnTo}>
-          Criar conta
-        </AuthLink>
+        O acesso é liberado pela direção da APAE. Se você é profissional da rede e ainda não tem
+        conta, procure a direção para receber o convite.
       </p>
     </AuthLayout>
   );
