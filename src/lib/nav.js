@@ -15,6 +15,7 @@ import {
   ScrollText,
   BarChart3,
   FileCheck2,
+  Stethoscope,
 } from "lucide-react";
 
 export const PATIENT_NAV = [
@@ -32,6 +33,7 @@ export const PROFESSIONAL_NAV = [
   { to: "/", label: "Início", icon: LayoutDashboard },
   { to: "/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/documentos", label: "Solicitações", icon: FileText },
+  { to: "/cid", label: "Consulta CID", icon: Stethoscope },
   { to: "/escala", label: "Escalas e horas", icon: Clock },
   { to: "/faltas", label: "Justificar faltas", icon: AlertTriangle },
   { to: "/ouvidoria", label: "Ouvidoria", icon: MessagesSquare },
@@ -43,16 +45,18 @@ export const PROFESSIONAL_NAV = [
 export function navFor(role, isAdmin = false) {
   const base = role === "profissional" ? PROFESSIONAL_NAV : PATIENT_NAV;
   if (!isAdmin) return base;
-  return [
-    base[0],
+  const gestao = [
     { to: "/gestao", label: "Painel de gestão", icon: ShieldCheck },
     { to: "/documentos-emitidos", label: "Documentos emitidos", icon: FileCheck2 },
     { to: "/relatorios", label: "Relatórios", icon: BarChart3 },
     { to: "/central", label: "Central de Regulação", icon: Building2 },
     { to: "/aprovacoes", label: "Aprovações", icon: UserCheck },
     { to: "/auditoria", label: "Auditoria", icon: ScrollText },
-    ...base.slice(1),
+    { to: "/cid", label: "Consulta CID", icon: Stethoscope },
   ];
+  // A direção vê a consulta CID mesmo no perfil de paciente, sem repetir o item.
+  const vistos = new Set(gestao.map((item) => item.to));
+  return [base[0], ...gestao, ...base.slice(1).filter((item) => !vistos.has(item.to))];
 }
 
 export const ROLE_LABEL = {
