@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowRight, Download, FileCheck2, Loader2 } from "lucide-react";
+import { ArrowRight, Download, FileCheck2, Loader2, Search } from "lucide-react";
 import EmptyState from "@/components/common/EmptyState";
 import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
+import FiltroLista from "@/components/common/FiltroLista";
 import { documentosQuery } from "@/lib/queries";
 import { formatarData } from "@/lib/format";
+import { filtrarPorNomeEData } from "@/lib/filtros";
 import { exportarDocumentosPdf } from "@/lib/pdfRelatorios";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
 
@@ -20,24 +22,34 @@ function Resumo({ rotulo, valor }) {
   );
 }
 
-// Lista completa dos atestados e declarações emitidos, com exportação em PDF.
+// Lista completa dos atestados e declarações emitidos, com filtros e exportação em PDF.
 // Usada na aba do Painel de Gestão e na página Documentos emitidos.
 export default function DocumentosEmitidos() {
   const [exportando, setExportando] = useState(false);
+  const [nome, setNome] = useState("");
+  const [data, setData] = useState("");
+
   const { data: documentos = [], isLoading } = useQuery(documentosQuery);
 
-  const assinados = documentos.filter((item) => item.status === "assinado").length;
-  const aguardando = documentos.length - assinados;
+  const visiveis = filtrarPorNomeEData(documentos, {
+    nome,
+    data,
+    camposNome: ["paciente_nome", "profissional_nome"],
+    camposData: ["assinatura_data", "created_date"],
+  });
+
+  const assinados = visiveis.filter((item) => item.status === "assinado").length;
+  const aguardando = visiveis.length - assinados;
 
   const exportar = () => {
-    if (!documentos.length) {
+    if (!visiveis.length) {
       toast.error("Nenhum documento para exportar.");
       return;
     }
     setExportando(true);
     try {
-      exportarDocumentosPdf(documentos);
-      toast.success(`${documentos.length} documento(s) exportado(s) em PDF.`);
+      exportarDocumentosPdf(visiveis);
+      toast.success(`${visiveis.length} documento(s) exportado(s) em PDF.`);
     } catch (error) {
       toast.error(error?.message ?? "Não foi possível gerar o PDF.");
     } finally {
@@ -57,7 +69,7 @@ export default function DocumentosEmitidos() {
         <button
           type="button"
           onClick={exportar}
-          disabled={exportando || isLoading || documentos.length === 0}
+          disabled={exportando || isLoading || visiveis.length === 0}
           className={BOTAO_PRIMARIO}
         >
           {exportando ? (
@@ -65,12 +77,20 @@ export default function DocumentosEmitidos() {
           ) : (
             <Download className="h-4 w-4" aria-hidden="true" />
           )}
-          Exportar todos em PDF
+          Exportar em PDF
         </button>
       </div>
 
+      <FiltroLista
+        nome={nome}
+        data={data}
+        onNome={setNome}
+        onData={setData}
+        placeholder="Buscar por paciente ou profissional"
+      />
+
       <div className="grid grid-cols-3 gap-3">
-        <Resumo rotulo="Emitidos" valor={documentos.length} />
+        <Resumo rotulo="Emitidos" valor={visiveis.length} />
         <Resumo rotulo="Assinados" valor={assinados} />
         <Resumo rotulo="Aguardando" valor={aguardando} />
       </div>
@@ -83,9 +103,15 @@ export default function DocumentosEmitidos() {
           title="Nenhum documento emitido"
           description="Quando um profissional criar um atestado ou declaração, ele aparecerá aqui."
         />
+      ) : visiveis.length === 0 ? (
+        <EmptyState
+          icon={Search}
+          title="Nenhum documento encontrado"
+          description="Ajuste o nome do paciente ou a data para localizar o documento."
+        />
       ) : (
         <ul className="space-y-3">
-          {documentos.map((item) => (
+          {visiveis.map((item) => (
             <li key={item.id}>
               <Link
                 to="/documentos/$documentoId"

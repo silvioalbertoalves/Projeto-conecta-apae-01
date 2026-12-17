@@ -16,6 +16,9 @@ import GraficosAtendimentos from "@/components/gestao/GraficosAtendimentos";
 import RelatorioMensalPdf from "@/components/gestao/RelatorioMensalPdf";
 import RelatoriosAutomaticos from "@/components/gestao/RelatoriosAutomaticos";
 import DocumentosEmitidos from "@/components/gestao/DocumentosEmitidos";
+import AcessoPerfis from "@/components/gestao/AcessoPerfis";
+import ListaOuvidoria from "@/components/ouvidoria/ListaOuvidoria";
+import EscalasDaRede from "@/components/escala/EscalasDaRede";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { itens } from "@/lib/format";
 
@@ -117,12 +120,16 @@ function GestaoPage() {
         />
 
         <Tabs defaultValue="visao">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
             <TabsTrigger value="visao">Visão geral</TabsTrigger>
             <TabsTrigger value="documentos">Documentos</TabsTrigger>
+            <TabsTrigger value="ouvidoria">Ouvidoria</TabsTrigger>
+            <TabsTrigger value="escalas">Escalas</TabsTrigger>
           </TabsList>
 
           <TabsContent value="visao" className="mt-6 space-y-8">
+        <AcessoPerfis role={role} />
+
         <BuscaPacientes />
 
         <ResumoGestao atestados={atestados.length} avisos={avisos.length} />
@@ -210,6 +217,14 @@ function GestaoPage() {
 
           <TabsContent value="documentos" className="mt-6">
             <DocumentosEmitidos />
+          </TabsContent>
+
+          <TabsContent value="ouvidoria" className="mt-6">
+            <ListaOuvidoria />
+          </TabsContent>
+
+          <TabsContent value="escalas" className="mt-6">
+            <EscalasDaRede />
           </TabsContent>
         </Tabs>
       </div>

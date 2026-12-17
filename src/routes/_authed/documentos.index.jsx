@@ -1,16 +1,18 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { FilePlus2, FileText, ArrowRight } from "lucide-react";
+import { FilePlus2, FileText, ArrowRight, Search } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
+import FiltroLista from "@/components/common/FiltroLista";
 import DocumentRequestDialog from "@/components/documentos/DocumentRequestDialog";
 import NewDocumentDialog from "@/components/documentos/NewDocumentDialog";
 import { agendamentosQuery, documentosQuery, profissionaisQuery } from "@/lib/queries";
 import { formatarData } from "@/lib/format";
+import { filtrarPorNomeEData } from "@/lib/filtros";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
 
 export const Route = createFileRoute("/_authed/documentos/")({
@@ -23,6 +25,8 @@ function DocumentosPage() {
   const role = user.tipo === "profissional" ? "profissional" : "paciente";
   const [dialogo, setDialogo] = useState(null);
   const [limite, setLimite] = useState(20);
+  const [nome, setNome] = useState("");
+  const [data, setData] = useState("");
 
   const { data: documentos = [], isLoading } = useQuery(documentosQuery);
   const { data: profissionais = [] } = useQuery(profissionaisQuery);
@@ -39,6 +43,13 @@ function DocumentosPage() {
       });
     return Array.from(mapa.values());
   }, [agendamentos, user.id]);
+
+  const visiveis = filtrarPorNomeEData(documentos, {
+    nome,
+    data,
+    camposNome: [role === "profissional" ? "paciente_nome" : "profissional_nome"],
+    camposData: ["created_date", "assinatura_data"],
+  });
 
   return (
     <AppShell role={role} user={user}>
@@ -63,6 +74,16 @@ function DocumentosPage() {
           }
         />
 
+        <FiltroLista
+          nome={nome}
+          data={data}
+          onNome={setNome}
+          onData={setData}
+          placeholder={
+            role === "profissional" ? "Buscar por paciente" : "Buscar por profissional"
+          }
+        />
+
         {isLoading ? (
           <LoadingState label="Carregando documentos..." />
         ) : documentos.length === 0 ? (
@@ -75,9 +96,15 @@ function DocumentosPage() {
                 : "Solicite seu primeiro atestado ou declaração."
             }
           />
+        ) : visiveis.length === 0 ? (
+          <EmptyState
+            icon={Search}
+            title="Nenhum documento encontrado"
+            description="Ajuste o nome ou a data para localizar o documento."
+          />
         ) : (
           <ul className="space-y-3">
-            {documentos.slice(0, limite).map((item) => (
+            {visiveis.slice(0, limite).map((item) => (
               <li key={item.id}>
                 <Link
                   to="/documentos/$documentoId"
@@ -103,7 +130,7 @@ function DocumentosPage() {
                 </Link>
               </li>
             ))}
-            {documentos.length > limite && (
+            {visiveis.length > limite && (
               <li>
                 <button
                   type="button"
