@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { registrarLogAcesso } from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
 import { CHAVE_ENTRADA, LIMITE_INATIVIDADE_MS } from "@/lib/sessao";
+import { lerSessao, gravarSessao, removerSessao } from "@/lib/storage-seguro";
 
 const EVENTOS = ["mousemove", "mousedown", "keydown", "scroll", "touchstart"];
 
@@ -17,12 +18,8 @@ export default function SessionGuard() {
   const encerrando = useRef(false);
 
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(CHAVE_ENTRADA)) return;
-      sessionStorage.setItem(CHAVE_ENTRADA, "1");
-    } catch {
-      // Navegador sem armazenamento de sessão: registra mesmo assim.
-    }
+    if (lerSessao(CHAVE_ENTRADA)) return;
+    gravarSessao(CHAVE_ENTRADA, "1");
     registrar({ data: { acao: "entrada", rota: window.location.pathname } }).catch(() => {});
   }, [registrar]);
 
@@ -39,11 +36,7 @@ export default function SessionGuard() {
       } catch {
         // Falha no log não impede o encerramento da sessão.
       }
-      try {
-        sessionStorage.removeItem(CHAVE_ENTRADA);
-      } catch {
-        // Sem armazenamento de sessão disponível.
-      }
+      removerSessao(CHAVE_ENTRADA);
       logout();
     };
 

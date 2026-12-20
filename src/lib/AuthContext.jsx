@@ -49,6 +49,9 @@ export function AuthProvider({ children }) {
       authError: data?.error ?? (error ? { type: "unknown", message: error.message ?? "Failed to load session" } : null),
       refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
       logout: () => {
+        // Limpa todo o cache antes de sair: nada da sessão encerrada fica
+        // disponível para o próximo login no mesmo navegador.
+        queryClient.clear();
         queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
         base44.auth.logout(window.location.origin);
       },

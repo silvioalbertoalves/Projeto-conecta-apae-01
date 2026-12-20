@@ -2,12 +2,16 @@
 // (WebAuthn com autenticador de plataforma). A credencial biométrica fica só
 // neste aparelho e é vinculada ao endereço do app.
 
+import { lerSessao, gravarSessao, removerSessao } from "@/lib/storage-seguro";
+
 const chaveLiberado = (id) => `bloqueio-liberado:${id}`;
 const chaveCredencial = (id) => `bloqueio-biometria:${id}`;
 
-export const marcarLiberado = (id) => sessionStorage.setItem(chaveLiberado(id), "1");
-export const estaLiberado = (id) => sessionStorage.getItem(chaveLiberado(id)) === "1";
-export const limparLiberado = (id) => sessionStorage.removeItem(chaveLiberado(id));
+// O desbloqueio vale para a aba aberta. Sem armazenamento disponível, o app pede o
+// PIN de novo e registra o motivo, em vez de quebrar a tela.
+export const marcarLiberado = (id) => gravarSessao(chaveLiberado(id), "1");
+export const estaLiberado = (id) => lerSessao(chaveLiberado(id)) === "1";
+export const limparLiberado = (id) => removerSessao(chaveLiberado(id));
 
 export function credencialSalva(id) {
   try {

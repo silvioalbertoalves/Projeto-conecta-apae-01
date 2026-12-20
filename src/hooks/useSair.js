@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { registrarLogAcesso } from "@/lib/server-fns";
 import { useAuth } from "@/lib/AuthContext";
 import { CHAVE_ENTRADA } from "@/lib/sessao";
+import { removerSessao } from "@/lib/storage-seguro";
 
 /**
  * Sai da conta registrando a saída no log de acessos.
@@ -17,11 +18,7 @@ export default function useSair() {
     } catch {
       // Falha no log não bloqueia a saída.
     }
-    try {
-      sessionStorage.removeItem(CHAVE_ENTRADA);
-    } catch {
-      // Sem armazenamento de sessão disponível.
-    }
+    removerSessao(CHAVE_ENTRADA);
     logout();
   };
 }

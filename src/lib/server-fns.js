@@ -3,8 +3,21 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { enviarLembretesDeAmanha } from "@/lib/lembretes.server";
 import { gerarRelatorioDoDia } from "@/lib/relatorios.server";
+import { registrarLog, mascararEmail } from "@/lib/logs.server";
+import { secrets } from "base44:runtime";
 
-const DESTINATARIOS = ["silvioalbertoalves@gmail.com"];
+/**
+ * Destinatários da ouvidoria: vêm do segredo OUVIDORIA_EMAILS (endereços separados
+ * por vírgula). Nenhum endereço fixo no código: sem o segredo, o encaminhamento
+ * fica registrado como não configurado e a direção vê o motivo no painel.
+ */
+function destinatariosOuvidoria() {
+  const configurado = secrets.get("OUVIDORIA_EMAILS") ?? "";
+  return configurado
+    .split(/[,;\s]+/)
+    .map((item) => item.trim())
+    .filter((item) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(item));
+}
 
 const TIPO_LABEL = {
   reclamacao: "Reclamação",
@@ -87,6 +100,27 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
       return { enviado: true, detalhe: registro.email_detalhe ?? "" };
     }
 
+    const destinatarios = destinatariosOuvidoria();
+    if (!destinatarios.length) {
+      const detalhe = "Destinatários da ouvidoria não configurados.";
+      await servico.entities.Ouvidoria.update(data.id, {
+        email_enviado: false,
+        email_detalhe: detalhe,
+      });
+      registrarLog("ouvidoria_sem_destinatarios", { registro: data.id });
+      return { enviado: false, detalhe };
+    }
+
+    // Reserva atômica: só a chamada que conseguir marcar o registro dispara os
+    // e-mails. Dois cliques ao mesmo tempo não encaminham a manifestação em dobro.
+    const reserva = await servico.entities.Ouvidoria.updateMany(
+      { id: data.id, email_enviado: false },
+      { $set: { email_enviado: true, email_detalhe: "Envio em andamento" } }
+    );
+    if (!reserva?.updated) {
+      return { enviado: true, detalhe: "Envio já em andamento" };
+    }
+
     const corpo = [
       `Tipo: ${TIPO_LABEL[registro.tipo] ?? registro.tipo}`,
       `Assunto: ${registro.assunto}`,
@@ -100,7 +134,7 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
     // estoura o tempo da função quando há várias manifestações ao mesmo tempo.
     const assunto = `[Ouvidoria] ${TIPO_LABEL[registro.tipo] ?? registro.tipo} — ${registro.assunto}`;
     const resultados = await Promise.all(
-      DESTINATARIOS.map(async (destino) => {
+      destinatarios.map(async (destino) => {
         try {
           if (await enviarPeloGmail(servico, { to: destino, subject: assunto, body: corpo })) {
             return { ok: true, texto: `${destino}: enviado pelo Gmail` };
@@ -119,6 +153,11 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
     );
     const enviado = resultados.some((item) => item.ok);
     const detalhe = resultados.map((item) => item.texto).join(" | ").slice(0, 900);
+    registrarLog("ouvidoria_envio", {
+      registro: data.id,
+      enviado,
+      destinos: destinatarios.map((destino) => mascararEmail(destino)),
+    });
 
     await servico.entities.Ouvidoria.update(data.id, {
       email_enviado: enviado,
@@ -439,7 +478,13 @@ export const notificarAgendamento = createServerFn({ method: "POST" })
       });
       return { enviado: true, detalhe: "Aviso enviado ao paciente" };
     } catch (error) {
-      const detalhe = String(error?.message ?? "Falha no envio").slice(0, 400);
+      // O detalhe técnico vai para o log estruturado; a tela recebe o essencial.
+      registrarLog("agendamento_email_falha", {
+        agendamento: data.id,
+        destino: mascararEmail(agendamento.paciente_email),
+        mensagem: error?.message,
+      });
+      const detalhe = "Não foi possível enviar o aviso agora.";
       await servico.entities.Agendamento.update(data.id, {
         email_enviado: false,
         email_detalhe: detalhe,
@@ -640,8 +685,17 @@ export const notificarFalta = createServerFn({ method: "POST" })
           body: corpo,
         });
         enviados += 1;
-      } catch {
+        registrarLog("falta_aviso_enviado", {
+          falta: data.id,
+          destino: mascararEmail(agendamento.paciente_email),
+        });
+      } catch (error) {
         falhas += 1;
+        registrarLog("falta_aviso_falha", {
+          falta: data.id,
+          destino: mascararEmail(agendamento.paciente_email),
+          mensagem: error?.message,
+        });
       }
     }
 

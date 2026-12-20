@@ -2,6 +2,8 @@
 // Compartilhado pela rotina agendada (rota /api/lembretes) e pelo botão da
 // Central de Regulação, para que o texto e as regras existam num só lugar.
 
+import { registrarLog, mascararEmail } from "@/lib/logs.server";
+
 const FUSO = "America/Sao_Paulo";
 const LIMITE = 200;
 
@@ -87,10 +89,15 @@ export async function enviarLembretesDeAmanha(servico) {
       });
       enviados += 1;
     } catch (error) {
-      const detalhe = String(error?.message ?? "Falha no envio do lembrete").slice(0, 300);
+      // O erro técnico fica no log; o registro guarda só uma mensagem genérica.
+      registrarLog("lembrete_falha", {
+        agendamento: agendamento.id,
+        destino: mascararEmail(agendamento.paciente_email),
+        mensagem: error?.message,
+      });
       falhas += 1;
       await servico.entities.Agendamento.update(agendamento.id, {
-        lembrete_detalhe: detalhe,
+        lembrete_detalhe: "Não foi possível enviar o lembrete agora.",
       });
     }
   }
