@@ -1,0 +1,3 @@
+# Sistema interno de saúde: nenhuma página deve ser indexada.
+User-agent: *
+Disallow: /

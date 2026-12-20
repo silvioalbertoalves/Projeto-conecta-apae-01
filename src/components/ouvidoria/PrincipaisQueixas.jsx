@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Download, Loader2, MessagesSquare } from "lucide-react";
-import { exportarQueixasPdf, TIPO_ROTULO } from "@/lib/pdfRelatorios";
+import { useServerFn } from "@tanstack/react-start";
+import { exportarQueixasProfissionais } from "@/lib/relatorios-fns";
+import { baixarPdf } from "@/lib/pdf-baixar";
+import { TIPO_ROTULO } from "@/lib/rotulos";
 import { BOTAO_SECUNDARIO } from "@/lib/ui";
 
 /**
@@ -10,6 +13,7 @@ import { BOTAO_SECUNDARIO } from "@/lib/ui";
  */
 export default function PrincipaisQueixas({ registros }) {
   const [exportando, setExportando] = useState(false);
+  const gerarPdf = useServerFn(exportarQueixasProfissionais);
 
   const queixas = useMemo(
     () => registros.filter((item) => item.autor_perfil === "profissional"),
@@ -36,10 +40,16 @@ export default function PrincipaisQueixas({ registros }) {
     }
     setExportando(true);
     try {
-      exportarQueixasPdf(queixas, principais);
+      // O PDF é montado no servidor, direto dos registros guardados.
+      const resultado = await gerarPdf();
+      if (resultado?.vazio) {
+        toast.error("Nenhuma queixa de profissional para exportar.");
+        return;
+      }
+      baixarPdf(resultado.nome, resultado.base64);
       toast.success("Relatório de queixas exportado em PDF.");
-    } catch (error) {
-      toast.error(error?.message ?? "Não foi possível gerar o PDF.");
+    } catch {
+      toast.error("Não foi possível gerar o PDF.");
     } finally {
       setExportando(false);
     }

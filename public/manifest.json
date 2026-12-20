@@ -1,0 +1,11 @@
+{
+  "name": "Conecta Saúde APAE",
+  "short_name": "Conecta APAE",
+  "description": "Portal de gestão de saúde.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#014a98"
+}

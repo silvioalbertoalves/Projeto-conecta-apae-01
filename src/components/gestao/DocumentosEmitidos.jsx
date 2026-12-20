@@ -10,7 +10,9 @@ import FiltroLista from "@/components/common/FiltroLista";
 import { documentosQuery } from "@/lib/queries";
 import { formatarData } from "@/lib/format";
 import { filtrarPorNomeEData } from "@/lib/filtros";
-import { exportarDocumentosPdf } from "@/lib/pdfRelatorios";
+import { useServerFn } from "@tanstack/react-start";
+import { exportarDocumentosEmitidos } from "@/lib/relatorios-fns";
+import { baixarPdf } from "@/lib/pdf-baixar";
 import { BOTAO_PRIMARIO } from "@/lib/ui";
 
 function Resumo({ rotulo, valor }) {
@@ -41,17 +43,25 @@ export default function DocumentosEmitidos() {
   const assinados = visiveis.filter((item) => item.status === "assinado").length;
   const aguardando = visiveis.length - assinados;
 
-  const exportar = () => {
+  const gerarPdf = useServerFn(exportarDocumentosEmitidos);
+
+  const exportar = async () => {
     if (!visiveis.length) {
       toast.error("Nenhum documento para exportar.");
       return;
     }
     setExportando(true);
     try {
-      exportarDocumentosPdf(visiveis);
-      toast.success(`${visiveis.length} documento(s) exportado(s) em PDF.`);
-    } catch (error) {
-      toast.error(error?.message ?? "Não foi possível gerar o PDF.");
+      // O PDF é montado no servidor com os mesmos filtros da tela.
+      const resultado = await gerarPdf({ data: { nome, data } });
+      if (resultado?.vazio) {
+        toast.error("Nenhum documento para exportar.");
+        return;
+      }
+      baixarPdf(resultado.nome, resultado.base64);
+      toast.success(`${resultado.total} documento(s) exportado(s) em PDF.`);
+    } catch {
+      toast.error("Não foi possível gerar o PDF.");
     } finally {
       setExportando(false);
     }

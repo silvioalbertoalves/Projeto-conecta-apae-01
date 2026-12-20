@@ -11,13 +11,14 @@ const CSP = [
   "form-action 'self'",
   // O app é exibido dentro do editor da plataforma; outros sites não podem embutir.
   "frame-ancestors 'self' https://base44.com https://*.base44.com https://*.base44.app https://*.base44.dev",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
-  "style-src 'self' 'unsafe-inline' https:",
-  "img-src 'self' data: blob: https:",
+  // Sem `https:` genérico: só as origens que o app realmente usa.
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.base44.com https://*.base44.app https://cdn.tailwindcss.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://media.base44.com https://static.wixstatic.com",
   "font-src 'self' data:",
-  "connect-src 'self' https: wss:",
-  "frame-src 'self' https:",
-  "media-src 'self' blob: https:",
+  "connect-src 'self' https://*.base44.com https://*.base44.app wss://*.base44.com wss://*.base44.app",
+  "frame-src 'self' https://*.base44.com https://*.base44.app",
+  "media-src 'self' blob:",
   "worker-src 'self' blob:",
 ].join("; ");
 
