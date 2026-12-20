@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Download, Printer, PenLine, Loader2, Wifi } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { assinarDocumento, registrarAcessoDocumento } from "@/lib/server-fns";
-import { baixarElementoComoPdf } from "@/lib/pdf";
+import { gerarPdfDocumento, salvarRascunhoDocumento } from "@/lib/documentos-fns";
 import AppShell from "@/components/layout/AppShell";
 import DocumentSheet from "@/components/documentos/DocumentSheet";
 import HistoricoAcesso from "@/components/documentos/HistoricoAcesso";
@@ -26,7 +26,6 @@ function DocumentoPage() {
   const [conteudo, setConteudo] = useState("");
   const [assinando, setAssinando] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
-  const folhaRef = useRef(null);
 
   const { data: documento, isLoading } = useQuery({
     queryKey: ["documento", documentoId],
@@ -56,20 +55,19 @@ function DocumentoPage() {
     window.print();
   };
 
-  // O profissional responsável (e a direção) exporta o documento assinado em PDF.
+  // O PDF é montado no servidor a partir do conteúdo assinado; o navegador apenas
+  // baixa o arquivo pronto e a emissão fica registrada na auditoria.
   const baixarPdf = async () => {
-    if (!folhaRef.current) return;
     setGerandoPdf(true);
     try {
-      const nome = `${documento.tipo === "atestado" ? "atestado" : "declaracao"}-${
-        documento.paciente_nome || "paciente"
-      }.pdf`;
-      await baixarElementoComoPdf(folhaRef.current, nome);
-      if (documento?.id) {
-        registrarAcessoDocumento({
-          data: { documento_id: documento.id, acao: "imprimiu" },
-        }).catch(() => {});
-      }
+      const { nome, base64 } = await gerarPdfDocumento({ data: { id: documentoId } });
+      const bytes = Uint8Array.from(atob(base64), (caractere) => caractere.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = nome;
+      link.click();
+      URL.revokeObjectURL(url);
       toast.success("PDF gerado.");
     } catch (error) {
       toast.error(error?.message ?? "Não foi possível gerar o PDF.");
@@ -85,7 +83,10 @@ function DocumentoPage() {
     }
     setAssinando(true);
     try {
-      await assinarDocumento({ data: { id: documentoId, conteudo } });
+      // Primeiro o texto é gravado no servidor; a assinatura usa apenas o que
+      // está guardado lá, nunca o que vem do navegador.
+      await salvarRascunhoDocumento({ data: { id: documentoId, conteudo } });
+      await assinarDocumento({ data: { id: documentoId } });
       await queryClient.invalidateQueries({ queryKey: ["documento", documentoId] });
       await queryClient.invalidateQueries({ queryKey: ["documentos"] });
       toast.success("Documento assinado e liberado para impressão.");
@@ -190,7 +191,7 @@ function DocumentoPage() {
               </section>
             )}
 
-            <div ref={folhaRef}>
+            <div>
               <DocumentSheet documento={documento} />
             </div>
             {user.role === "admin" && <HistoricoAcesso documentoId={documento.id} />}

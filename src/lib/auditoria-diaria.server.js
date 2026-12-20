@@ -1,6 +1,8 @@
 // Verificações automáticas de integridade e segurança executadas todos os dias.
 // Devolve um resumo em texto para o e-mail da direção.
 
+import { buscarTodos } from "@/lib/consultas.server";
+
 const FUSO = "America/Sao_Paulo";
 const itens = (resposta) => (Array.isArray(resposta) ? resposta : resposta?.items ?? []);
 
@@ -36,7 +38,7 @@ export async function executarAuditoria(servico) {
     proximas,
     usuarios,
   ] = await Promise.all([
-    servico.entities.Documento.filter({ status: "assinado" }, { limit: 500 }),
+    buscarTodos(servico.entities.Documento, { status: "assinado" }),
     servico.entities.Documento.count({
       status: { $in: ["solicitado", "em_analise"] },
       created_date: { $lt: inicio7 },
@@ -47,10 +49,11 @@ export async function executarAuditoria(servico) {
       created_date: { $lt: inicio3 },
     }),
     servico.entities.Profissional.count({ status: "pendente" }),
-    servico.entities.Agendamento.filter(
-      { data: { $gte: hoje }, status: { $in: ["solicitado", "confirmado"] } },
-      { limit: 500 }
-    ),
+    buscarTodos(servico.entities.Agendamento, {
+      data: { $gte: hoje },
+      status: { $in: ["solicitado", "confirmado"] },
+    }),
+    // A lista de usuários não aceita paginação na API da plataforma.
     servico.entities.User.list(),
   ]);
 

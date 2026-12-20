@@ -21,7 +21,7 @@ const CSP = [
   "worker-src 'self' blob:",
 ].join("; ");
 
-const CABECALHOS = {
+export const CABECALHOS = {
   "Content-Security-Policy": CSP,
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",

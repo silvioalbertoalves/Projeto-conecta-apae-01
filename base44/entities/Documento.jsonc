@@ -36,7 +36,7 @@
     },
     "conteudo": {
       "type": "string",
-      "description": "Texto redigido pelo profissional"
+      "description": "Texto redigido pelo profissional e gravado antes da assinatura"
     },
     "status": {
       "type": "string",
@@ -83,6 +83,17 @@
     },
     "assinatura_registro": {
       "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "hash_conteudo": {
+      "type": "string",
+      "description": "SHA-256 do conteudo assinado, gravado pelo servidor",
       "rls": {
         "update": {
           "user_condition": {

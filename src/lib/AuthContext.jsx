@@ -26,7 +26,9 @@ export const authQuery = queryOptions({
       throw err;
     }
   },
-  staleTime: Infinity,
+  // Cinco minutos: o perfil é recarregado sozinho depois de mudanças feitas em
+  // outra aba, sem uma chamada a cada navegação.
+  staleTime: 1000 * 60 * 5,
   retry: false,
 });
 

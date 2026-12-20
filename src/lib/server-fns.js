@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { enviarLembretesDeAmanha } from "@/lib/lembretes.server";
 import { gerarRelatorioDoDia } from "@/lib/relatorios.server";
 import { registrarLog, mascararEmail } from "@/lib/logs.server";
+import { hashSha256 } from "@/lib/hash.server";
 import { secrets } from "base44:runtime";
 
 /**
@@ -96,8 +97,12 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
     }
     // Já encaminhado uma vez: não repete o envio (evita disparo em massa chamando
     // a mesma manifestação várias vezes).
+    const JA_ENCAMINHADA = "Manifestação já encaminhada à direção.";
+    const REGISTRADA_SEM_ENVIO =
+      "Manifestação registrada. O envio por e-mail não pôde ser concluído agora.";
+
     if (registro.email_enviado) {
-      return { enviado: true, detalhe: registro.email_detalhe ?? "" };
+      return { enviado: true, mensagem: JA_ENCAMINHADA };
     }
 
     const destinatarios = destinatariosOuvidoria();
@@ -108,7 +113,7 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
         email_detalhe: detalhe,
       });
       registrarLog("ouvidoria_sem_destinatarios", { registro: data.id });
-      return { enviado: false, detalhe };
+      return { enviado: false, mensagem: REGISTRADA_SEM_ENVIO };
     }
 
     // Reserva atômica: só a chamada que conseguir marcar o registro dispara os
@@ -118,7 +123,7 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
       { $set: { email_enviado: true, email_detalhe: "Envio em andamento" } }
     );
     if (!reserva?.updated) {
-      return { enviado: true, detalhe: "Envio já em andamento" };
+      return { enviado: true, mensagem: JA_ENCAMINHADA };
     }
 
     const corpo = [
@@ -164,7 +169,9 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
       email_detalhe: detalhe,
     });
 
-    return { enviado, detalhe };
+    // Quem registrou recebe só o essencial; o detalhe do envio fica no registro,
+    // visível apenas para a direção.
+    return { enviado, mensagem: enviado ? "Manifestação encaminhada à direção." : REGISTRADA_SEM_ENVIO };
   });
 
 /**
@@ -173,12 +180,7 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
  */
 export const assinarDocumento = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(
-    z.object({
-      id: z.string().min(1).max(64),
-      conteudo: z.string().min(20).max(8000),
-    })
-  )
+  .validator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data, context }) => {
     const servico = context.getBase44().asServiceRole;
     const documento = await servico.entities.Documento.get(data.id);
@@ -195,6 +197,17 @@ export const assinarDocumento = createServerFn({ method: "POST" })
       throw Object.assign(new Error("Documento já assinado"), { status: 409 });
     }
 
+    // O texto assinado é o que já está gravado no servidor (salvo antes pelo
+    // próprio profissional): nada do que o navegador mandar entra na assinatura.
+    const conteudoAssinado = String(documento.conteudo ?? "").trim();
+    if (conteudoAssinado.length < 20) {
+      throw Object.assign(
+        new Error("O documento ainda não tem conteúdo para assinar."),
+        { status: 409 }
+      );
+    }
+    const hashConteudo = await hashSha256(conteudoAssinado);
+
     // O registro do conselho vem do cadastro profissional da conta, não do
     // navegador, para que o documento impresso traga o número correto.
     const cadastros = await servico.entities.Profissional.filter({ user_id: context.user.id });
@@ -203,10 +216,10 @@ export const assinarDocumento = createServerFn({ method: "POST" })
 
     const assinaturaData = new Date().toISOString();
     await servico.entities.Documento.update(data.id, {
-      conteudo: data.conteudo,
       status: "assinado",
       assinatura_nome: context.user.full_name || documento.profissional_nome || "Profissional",
       assinatura_data: assinaturaData,
+      hash_conteudo: hashConteudo,
       ...(registro ? { assinatura_registro: registro } : {}),
     });
 
@@ -218,7 +231,7 @@ export const assinarDocumento = createServerFn({ method: "POST" })
       usuario_nome: context.user.full_name || context.user.email,
       usuario_email: context.user.email,
       quando: assinaturaData,
-      detalhe: `${documento.tipo === "atestado" ? "Atestado" : "Declaração"} de ${documento.paciente_nome ?? "paciente"}`,
+      detalhe: `${documento.tipo === "atestado" ? "Atestado" : "Declaração"} de ${documento.paciente_nome ?? "paciente"} · SHA-256 ${hashConteudo}`,
     });
 
     await gravarAuditoria(servico, context.user, {
@@ -228,7 +241,7 @@ export const assinarDocumento = createServerFn({ method: "POST" })
       detalhe: "Assinatura do documento",
     });
 
-    return { assinaturaData };
+    return { assinaturaData, hash: hashConteudo };
   });
 
 /**

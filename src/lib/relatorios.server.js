@@ -2,6 +2,8 @@
 // para o painel da direção, e o resumo da semana alimenta o e-mail semanal.
 // Compartilhado pela rotina agendada (rota /api/relatorios) e pelo botão do painel.
 
+import { buscarTodos } from "@/lib/consultas.server";
+
 const FUSO = "America/Sao_Paulo";
 
 const itens = (resposta) => (Array.isArray(resposta) ? resposta : resposta?.items ?? []);
@@ -61,10 +63,7 @@ export async function gerarRelatorioDoDia(servico, dia = diaLocal()) {
     servico.entities.Ouvidoria.count({ created_date: { $gte: inicio, $lt: fim } }),
     servico.entities.Medicamento.count({ ativo: true }),
     servico.entities.Profissional.count({ ativo: true }),
-    servico.entities.Agendamento.filter(
-      { data: dia, status: "realizado" },
-      { limit: 500 }
-    ),
+    buscarTodos(servico.entities.Agendamento, { data: dia, status: "realizado" }),
   ]);
 
   const pacientes = new Set(
@@ -142,10 +141,10 @@ export async function resumoSemanal(servico) {
         assinatura_data: { $gte: inicio, $lt: fim },
       }),
       servico.entities.Ouvidoria.count({ created_date: { $gte: inicio, $lt: fim } }),
-      servico.entities.Agendamento.filter(
-        { data: { $gte: primeiro, $lte: hoje }, status: "realizado" },
-        { limit: 500 }
-      ),
+      buscarTodos(servico.entities.Agendamento, {
+        data: { $gte: primeiro, $lte: hoje },
+        status: "realizado",
+      }),
     ]);
 
   const pacientes = new Set(

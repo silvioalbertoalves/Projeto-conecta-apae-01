@@ -5,6 +5,7 @@ import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/AuthContext";
 import { Base44Scripts } from "base44:document";
+import { CABECALHOS } from "@/lib/security-headers";
 import appCss from "@/index.css?url";
 // Fontes servidas pelo próprio app: sem depender do Google Fonts em tempo de execução.
 import "@fontsource/inter/400.css";
@@ -17,6 +18,10 @@ import "@fontsource/plus-jakarta-sans/700.css";
 import "@fontsource/plus-jakarta-sans/800.css";
 
 export const Route = createRootRoute({
+  // Cabeçalhos de segurança (CSP, HSTS, XFO, CTO, Referrer-Policy, Permissions-Policy)
+  // também no documento HTML. As rotas de API recebem os mesmos valores pelo
+  // middleware global, para que nenhuma resposta saia sem eles.
+  headers: () => CABECALHOS,
   // Per-page <title>/meta come from each route's head(); this is the shared base.
   head: () => ({
     meta: [

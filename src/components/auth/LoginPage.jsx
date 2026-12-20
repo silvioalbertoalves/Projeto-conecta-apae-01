@@ -1,5 +1,5 @@
 import { Lock, LogIn, Mail } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -24,9 +24,17 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [mfaChallenge, setMfaChallenge] = useState(null);
+  // Freio local contra tentativa em série: cinco erros seguidos bloqueiam a tela
+  // por um minuto. A defesa definitiva é do servidor de autenticação.
+  const falhasRef = useRef(0);
+  const bloqueadoAteRef = useRef(0);
 
   async function submit(e) {
     e.preventDefault();
+    if (Date.now() < bloqueadoAteRef.current) {
+      setError("Muitas tentativas seguidas. Aguarde um minuto e tente novamente.");
+      return;
+    }
     setError("");
     setBusy(true);
     try {
@@ -45,8 +53,16 @@ export function LoginPage() {
       // Navegação interna, sem recarregar a página: a sessão recém-aberta segue
       // valendo mesmo quando o navegador não guarda o token entre recargas.
       navigate({ href: returnTo });
-    } catch (err) {
-      setError(err.message || "E-mail ou senha inválidos");
+    } catch {
+      // Mensagem sempre genérica: não confirma se o e-mail existe nem o motivo real.
+      falhasRef.current += 1;
+      if (falhasRef.current >= 5) {
+        falhasRef.current = 0;
+        bloqueadoAteRef.current = Date.now() + 60_000;
+        setError("Muitas tentativas seguidas. Aguarde um minuto e tente novamente.");
+      } else {
+        setError("Não foi possível entrar. Verifique o e-mail e a senha e tente novamente.");
+      }
       setBusy(false);
     }
   }

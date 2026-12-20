@@ -113,8 +113,7 @@ export default function OuvidoriaDialog({ open, onOpenChange, user }) {
         </div>
 
         <p className="rounded-xl bg-secondary/70 px-3 py-2 text-xs leading-relaxed text-primary">
-          Destino fixo: silvioalbertoalves@gmail.com (supervisor geral). O conteúdo não fica visível
-          no portal.
+          A manifestação vai apenas para a direção da APAE. O conteúdo não fica visível no portal.
         </p>
 
         <button type="submit" disabled={salvando} className={`${BOTAO_PRIMARIO} w-full`}>
