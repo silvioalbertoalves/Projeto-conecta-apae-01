@@ -1,9 +1,9 @@
 // Leitura completa de uma consulta, página por página. As rotinas automáticas
-// (relatórios e auditoria) não podem perder registros só porque passaram de 500:
-// aqui a paginação segue até o fim, com um teto de segurança.
+// (relatórios e auditoria) não podem perder registros só porque passaram de uma
+// página: aqui a paginação segue até o fim, com um teto de segurança.
 
-const TAMANHO_PAGINA = 500;
-const TETO = 5000;
+const TAMANHO_PAGINA = 100;
+const TETO = 2000;
 
 /**
  * Devolve todos os registros que casam com a consulta.

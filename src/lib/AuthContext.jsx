@@ -49,7 +49,13 @@ export function AuthProvider({ children }) {
       isAuthenticated: !!data?.user,
       isLoadingAuth: isPending,
       authError: data?.error ?? (error ? { type: "unknown", message: error.message ?? "Failed to load session" } : null),
-      refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
+      // Depois de uma mutação (troca de perfil, dados do perfil), a sessão é
+      // invalidada antes de ser buscada de novo: nenhuma tela segue com o
+      // usuário antigo em cache.
+      refresh: async () => {
+        await queryClient.invalidateQueries({ queryKey: authQuery.queryKey });
+        return queryClient.fetchQuery({ ...authQuery, staleTime: 0 });
+      },
       logout: () => {
         // Limpa todo o cache antes de sair: nada da sessão encerrada fica
         // disponível para o próximo login no mesmo navegador.

@@ -25,14 +25,14 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [mfaChallenge, setMfaChallenge] = useState(null);
   // Freio local contra tentativa em série: cinco erros seguidos bloqueiam a tela
-  // por um minuto. A defesa definitiva é do servidor de autenticação.
+  // por cinco minutos. A defesa definitiva é do servidor de autenticação.
   const falhasRef = useRef(0);
   const bloqueadoAteRef = useRef(0);
 
   async function submit(e) {
     e.preventDefault();
     if (Date.now() < bloqueadoAteRef.current) {
-      setError("Muitas tentativas seguidas. Aguarde um minuto e tente novamente.");
+      setError("Muitas tentativas seguidas. Aguarde cinco minutos e tente novamente.");
       return;
     }
     setError("");
@@ -58,8 +58,8 @@ export function LoginPage() {
       falhasRef.current += 1;
       if (falhasRef.current >= 5) {
         falhasRef.current = 0;
-        bloqueadoAteRef.current = Date.now() + 60_000;
-        setError("Muitas tentativas seguidas. Aguarde um minuto e tente novamente.");
+        bloqueadoAteRef.current = Date.now() + 5 * 60_000;
+        setError("Muitas tentativas seguidas. Aguarde cinco minutos e tente novamente.");
       } else {
         setError("Não foi possível entrar. Verifique o e-mail e a senha e tente novamente.");
       }
