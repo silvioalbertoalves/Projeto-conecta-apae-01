@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MessagesSquare, Search } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { auditar } from "@/lib/auditoria";
 import EmptyState from "@/components/common/EmptyState";
 import LoadingState from "@/components/common/LoadingState";
 import StatusPill from "@/components/common/StatusPill";
@@ -36,7 +35,6 @@ export default function ListaOuvidoria() {
         resposta: texto,
         status: "respondido",
       });
-      auditar("editar", "Ouvidoria", id);
       return atualizada;
     },
     onMutate: async ({ id, texto }) => {

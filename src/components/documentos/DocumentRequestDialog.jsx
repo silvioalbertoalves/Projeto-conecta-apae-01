@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { auditar } from "@/lib/auditoria";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
@@ -45,7 +44,7 @@ export default function DocumentRequestDialog({
     setSalvando(true);
     try {
       const profissional = profissionais.find((item) => item.user_id === form.profissional_id);
-      const criado = await base44.entities.Documento.create({
+      await base44.entities.Documento.create({
         paciente_id: user.id,
         paciente_nome: user.full_name || user.email,
         profissional_id: form.profissional_id || "",
@@ -56,7 +55,6 @@ export default function DocumentRequestDialog({
         status: "solicitado",
         solicitado_por: "paciente",
       });
-      auditar("criar", "Documento", criado);
       await queryClient.invalidateQueries({ queryKey: ["documentos"] });
       toast.success("Solicitação registrada.");
       onOpenChange(false);

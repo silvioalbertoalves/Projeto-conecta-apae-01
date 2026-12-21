@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { auditar } from "@/lib/auditoria";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResponsiveDialog from "@/components/common/ResponsiveDialog";
@@ -48,7 +47,6 @@ export default function AbsenceDialog({ open, onOpenChange, user }) {
         status: "pendente",
         prazo_limite: somarDias(form.data_falta, 5),
       });
-      auditar("criar", "JustificativaFalta", criada);
 
       // Avisa os pacientes do dia sobre a remarcação; se o envio falhar, a
       // justificativa já registrada continua valendo.

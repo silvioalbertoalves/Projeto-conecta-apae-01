@@ -5,6 +5,7 @@ import { enviarLembretesDeAmanha } from "@/lib/lembretes.server";
 import { gerarRelatorioDoDia } from "@/lib/relatorios.server";
 import { registrarLog, mascararEmail } from "@/lib/logs.server";
 import { hashSha256 } from "@/lib/hash.server";
+import { escaparHtml, textoSimples } from "@/lib/texto-seguro";
 import { secrets } from "base44:runtime";
 
 /**
@@ -137,7 +138,7 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
 
     // Os envios saem em paralelo: um destinatário lento não segura o outro nem
     // estoura o tempo da função quando há várias manifestações ao mesmo tempo.
-    const assunto = `[Ouvidoria] ${TIPO_LABEL[registro.tipo] ?? registro.tipo} — ${registro.assunto}`;
+    const assunto = `[Ouvidoria] ${TIPO_LABEL[registro.tipo] ?? registro.tipo} — ${textoSimples(registro.assunto)}`;
     const resultados = await Promise.all(
       destinatarios.map(async (destino) => {
         try {
@@ -148,7 +149,7 @@ export const enviarOuvidoria = createServerFn({ method: "POST" })
             to: destino,
             from_name: "Ouvidoria Apae Oeiras",
             subject: assunto,
-            body: corpo,
+            body: escaparHtml(corpo),
           });
           return { ok: true, texto: `${destino}: enviado` };
         } catch (error) {
@@ -483,7 +484,7 @@ export const notificarAgendamento = createServerFn({ method: "POST" })
         to: agendamento.paciente_email,
         from_name: "APAE Oeiras",
         subject: `Consulta agendada: ${dataFormatada} às ${agendamento.hora_inicio ?? ""}`,
-        body: corpo,
+        body: escaparHtml(corpo),
       });
       await servico.entities.Agendamento.update(data.id, {
         email_enviado: true,
@@ -547,50 +548,6 @@ export const registrarLogAcesso = createServerFn({ method: "POST" })
     });
 
     return { ok: true };
-  });
-
-const ENTIDADES_AUDITADAS = [
-  "Agendamento",
-  "Documento",
-  "Medicamento",
-  "JustificativaFalta",
-  "Ouvidoria",
-  "Profissional",
-];
-
-/**
- * Registra uma ação sobre dados de paciente. Antes de gravar, confirma que o
- * usuário realmente tem acesso ao registro citado (as regras de segurança valem
- * aqui como no navegador), para não aceitar entradas forjadas.
- */
-export const registrarAuditoria = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .validator(
-    z.object({
-      acao: z.enum(["visualizar", "criar", "editar"]),
-      entidade: z.enum(ENTIDADES_AUDITADAS),
-      registro_id: z.string().min(1).max(64),
-    })
-  )
-  .handler(async ({ data, context }) => {
-    const cliente = context.getBase44();
-
-    // O registro precisa existir e estar acessível a quem chama: sem isso,
-    // qualquer pessoa encheria a trilha com eventos de registros alheios.
-    try {
-      await cliente.entities[data.entidade].get(data.registro_id);
-    } catch (error) {
-      if (error?.status === 404) return { registrado: false };
-      throw error;
-    }
-
-    await gravarAuditoria(cliente.asServiceRole, context.user, {
-      acao: data.acao,
-      entidade: data.entidade,
-      registro_id: data.registro_id,
-    });
-
-    return { registrado: true };
   });
 
 /**
@@ -695,7 +652,7 @@ export const notificarFalta = createServerFn({ method: "POST" })
           to: agendamento.paciente_email,
           from_name: "APAE Oeiras",
           subject: `Atendimento a remarcar: ${dataFormatada} às ${agendamento.hora_inicio ?? ""}`,
-          body: corpo,
+          body: escaparHtml(corpo),
         });
         enviados += 1;
         registrarLog("falta_aviso_enviado", {
@@ -756,9 +713,13 @@ export const atualizarPerfil = createServerFn({ method: "POST" })
         (item) => item.id !== context.user.id && somenteDigitos(item.cpf) === cpf
       );
       if (repetido) {
+        // Resposta única: a função não serve para descobrir se um CPF
+        // pertence a outra conta da APAE.
         throw Object.assign(
-          new Error("Este CPF já está cadastrado em outra conta da APAE."),
-          { status: 409 }
+          new Error(
+            "Não foi possível salvar os dados. Confira as informações e tente novamente."
+          ),
+          { status: 400 }
         );
       }
     }

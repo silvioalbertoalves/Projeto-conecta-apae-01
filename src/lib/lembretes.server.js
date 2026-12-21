@@ -3,6 +3,7 @@
 // Central de Regulação, para que o texto e as regras existam num só lugar.
 
 import { registrarLog, mascararEmail } from "@/lib/logs.server";
+import { escaparHtml } from "@/lib/texto-seguro";
 
 const FUSO = "America/Sao_Paulo";
 const LIMITE = 200;
@@ -81,7 +82,7 @@ export async function enviarLembretesDeAmanha(servico) {
         subject: `Lembrete de consulta: ${formatarData(agendamento.data)} às ${
           agendamento.hora_inicio ?? ""
         }`,
-        body: corpoLembrete(agendamento),
+        body: escaparHtml(corpoLembrete(agendamento)),
       });
       await servico.entities.Agendamento.update(agendamento.id, {
         lembrete_enviado: true,

@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Building2, CalendarPlus, Loader2, MailCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { auditar } from "@/lib/auditoria";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -84,7 +83,6 @@ function CentralPage() {
         status: "confirmado",
         origem: "Central de Regulação do Vale do Canindé · Oeiras-PI",
       });
-      auditar("criar", "Agendamento", criado);
       await queryClient.invalidateQueries({ queryKey: ["agendamentos"] });
       toast.success("Consulta agendada.");
       setForm((atual) => ({ ...atual, terapia: "", paciente_id: "" }));
@@ -108,7 +106,6 @@ function CentralPage() {
   const cancelar = async (registro) => {
     try {
       await base44.entities.Agendamento.update(registro.id, { status: "cancelado" });
-      auditar("editar", "Agendamento", registro.id);
       await queryClient.invalidateQueries({ queryKey: ["agendamentos"] });
       toast.success("Agendamento cancelado.");
     } catch (error) {

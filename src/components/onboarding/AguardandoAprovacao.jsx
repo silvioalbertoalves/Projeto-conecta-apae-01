@@ -31,11 +31,14 @@ const SITUACOES = {
 };
 
 export default function AguardandoAprovacao({ registro, onVerificar }) {
-  const { refresh } = useAuth();
+  const { refresh, user } = useAuth();
   const [enviando, setEnviando] = useState("");
   const salvarPerfil = useServerFn(definirPerfil);
 
   const situacao = registro.status ?? "pendente";
+  // O parecer é campo interno: só o dono do cadastro e a direção veem.
+  const mostrarParecer =
+    !!registro.parecer && (user?.role === "admin" || registro.created_by_id === user?.id);
   const info = SITUACOES[situacao] ?? SITUACOES.pendente;
   const Icone = info.icone;
 
@@ -66,7 +69,7 @@ export default function AguardandoAprovacao({ registro, onVerificar }) {
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{info.texto}</p>
 
-          {registro.parecer && (
+          {mostrarParecer && (
             <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
               Parecer: {registro.parecer}
             </p>

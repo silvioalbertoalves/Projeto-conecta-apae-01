@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Building2, FileWarning, Megaphone } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { auditar } from "@/lib/auditoria";
 import AppShell from "@/components/layout/AppShell";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -69,7 +68,6 @@ function GestaoPage() {
         status,
         parecer: parecer?.trim() || "",
       });
-      auditar("editar", "JustificativaFalta", id);
       return atualizada;
     },
     onSuccess: (_resultado, variaveis) =>
