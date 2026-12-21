@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUserRoute } from "@/lib/auth-middleware";
 import { gerarRelatorioDoDia, resumoSemanal } from "@/lib/relatorios.server";
 import { registrarLog } from "@/lib/logs.server";
+import { exigirAdmin } from "@/lib/rotas-admin";
 
 // Corpo aceito: só a escolha entre o fechamento diário e o resumo semanal.
 const Corpo = z.object({ acao: z.enum(["diario", "semanal"]).optional() });
@@ -14,12 +15,8 @@ export const Route = createFileRoute("/api/relatorios")({
     middleware: [requireUserRoute],
     handlers: {
       POST: async ({ request, context }) => {
-        if (context.user.role !== "admin") {
-          return Response.json(
-            { error: "Sem permissão para gerar relatórios." },
-            { status: 403 }
-          );
-        }
+        const negado = exigirAdmin(context.user, "Sem permissão para gerar relatórios.");
+        if (negado) return negado;
 
         const corpo = Corpo.safeParse(await request.json().catch(() => ({})));
         if (!corpo.success) {
