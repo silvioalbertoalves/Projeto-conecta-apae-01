@@ -12,7 +12,7 @@ const CSP = [
   // O app é exibido dentro do editor da plataforma; outros sites não podem embutir.
   "frame-ancestors 'self' https://base44.com https://*.base44.com https://*.base44.app https://*.base44.dev",
   // Sem `https:` genérico: só as origens que o app realmente usa.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.base44.com https://*.base44.app https://cdn.tailwindcss.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.base44.com https://*.base44.app",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://media.base44.com https://static.wixstatic.com",
   "font-src 'self' data:",
